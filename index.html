@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Archa</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#14184a;color:#f3f0ff;font:500 16px 'Baloo 2',system-ui}
+main{max-width:480px;margin:auto}
+#scene{position:relative;aspect-ratio:756/1344;background:url(bg.jpg) center/cover;container-type:inline-size}
+.toy{position:absolute;transform:translate(-50%,-40%);text-align:center;width:12.5cqw}
+.toy img,.toy svg{width:8.5cqw;height:8.5cqw;object-fit:contain;filter:drop-shadow(0 3px 3px #0007)}
+.toy span{display:block;font-size:2.8cqw;line-height:1.2;background:#14184ad9;border-radius:9px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 3px}
+.toy.star{width:17cqw;transform:translate(-50%,-90%)}.star img{width:17cqw;height:auto;filter:drop-shadow(0 0 12px #ffc94d)}.star span{position:absolute;top:100%;left:50%;transform:translateX(-50%);width:auto;padding:0 6px}
+section{padding:16px}h1{font-size:24px;margin:0 0 8px}
+button{display:block;width:100%;margin:8px 0;padding:12px;border:2px solid #4b55a8;border-radius:14px;background:#232a6b;color:inherit;font:inherit}
+button.main{background:#c8202f;border-color:#ffc94d;font-weight:700}
+li{margin:6px 0}
+</style></head><body><main><div id="scene"></div><section id="panel">Yuklanmoqda…</section></main>
+<script>
+const app = Telegram.WebApp; app.ready(); app.expand();
+const owner = new URLSearchParams(location.search).get('owner'), $ = id => document.getElementById(id);
+let S, answers = {}, n = 0;
+const el = (tag, text, parent = $('panel'), cls) => { const e = parent.appendChild(document.createElement(tag)); e.textContent = text; if (cls) e.className = cls; return e; };
+const button = (text, fn, cls) => el('button', text, $('panel'), cls).onclick = fn;
+
+async function call(action, who = owner) {
+  try {
+    const r = await (await fetch('/api', { method: 'POST', body: JSON.stringify({ initData: app.initData, action, owner: who, answers }) })).json();
+    if (r.error) return app.showAlert(r.error);
+    S = r; draw(); home();
+  } catch { app.showAlert('Internet bilan aloqa yo‘q. Qayta urinib ko‘ring.'); }
+}
+function toy(x, y, name, e) {
+  const d = el('div', '', $('scene'), 'toy' + (e ? '' : ' star'));
+  d.style.left = x / 7.56 + '%'; d.style.top = y / 13.44 + '%';
+  if (!e) el('img', '', d).src = 'toys/star.png';
+  else {
+    const set = e.score < 10 ? [14, 15, 18] : e.score < 20 ? [0, 1, 2, 3, 4] : [8, 9, 10, 11, 16];
+    el('img', '', d).src = `toys/${set[+e.id % set.length]}.png`;
+  }
+  el('span', e ? `${name} ${e.score}` : name, d);
+}
+function draw() {
+  $('scene').innerHTML = '';
+  const [first, ...rest] = S.entries;
+  if (first) toy(380, 290, `${first.name} ${first.score}`);
+  let k = 0;
+  [1, 2, 3, 3, 4, 4, 5, 5].forEach((count, row) => {
+    const y = 390 + row * 80, gap = Math.min(100, (y - 245) * .6 / count);
+    for (let i = 0; i < count && k < rest.length; i++, k++) toy(380 + (i - (count - 1) / 2) * gap, y, rest[k].name, rest[k]);
+  });
+}
+function home() {
+  $('panel').innerHTML = '';
+  el('h1', `${S.name || 'Do‘stingiz'} archasi`);
+  if (!S.exists) {
+    if (S.mine) { el('p', 'O‘zingiz haqingizda 50 ta savolga javob bering.'); button('Archamni yaratish', ask, 'main'); }
+    else el('p', 'Bu archa hali tayyor emas.');
+  } else if (S.mine) button('Do‘stlarga yuborish', () => app.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(S.link) + '&text=' + encodeURIComponent('Meni qanchalik bilasiz? Archamga o‘yinchoq iling!')), 'main');
+  else if (S.questions.length) { el('p', '30 ta savol. Faqat bir marta yechish mumkin.'); button('Testni boshlash', ask, 'main'); }
+  if (!S.mine) button('O‘z archamni ochish', () => location.search = '?owner=' + S.me);
+  if (S.entries.length) { const list = el('ol', ''); S.entries.forEach(e => el('li', `${e.name}: ${e.score}/30`, list)); }
+}
+function ask() {
+  const q = S.questions[n];
+  $('panel').innerHTML = '';
+  el('p', `${n + 1} / ${S.questions.length}`); el('h1', q.q);
+  q.o.forEach((o, i) => button(o, () => {
+    answers[q.id] = i;
+    if (++n < S.questions.length) return ask();
+    $('panel').textContent = 'Saqlanmoqda…';
+    call(S.mine ? 'save' : 'submit');
+  }));
+  if (n) button('Orqaga', () => { n--; ask(); });
+  $('panel').scrollIntoView();
+}
+call('state');
+</script></body></html>
