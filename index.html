@@ -25,6 +25,7 @@ main{max-width:480px;margin:auto;position:relative}
 .hero{position:relative}
 #scene{position:relative;aspect-ratio:756/1344;background:url(bg.jpg) center/cover;container-type:inline-size;
   -webkit-mask-image:linear-gradient(#000 90%,transparent);mask-image:linear-gradient(#000 90%,transparent)}
+.hero.compact #scene{aspect-ratio:756/600;background-position:50% 0}
 .toy{position:absolute;transform:translate(-50%,-40%);text-align:center;width:12.5cqw}
 .toy img{display:block;margin:auto;width:8.5cqw;height:8.5cqw;object-fit:contain;filter:drop-shadow(0 3px 3px #0007);transform-origin:50% 0;
   animation:drop .7s cubic-bezier(.3,1.5,.5,1) var(--d,0s) both,swing 4.5s ease-in-out calc(var(--d,0s) + .7s) infinite}
@@ -53,6 +54,7 @@ h1{margin:0 0 10px;font:700 30px/1.1 'Mountains of Christmas','Baloo 2',serif;te
 h1.q{font:700 22px/1.2 'Baloo 2',system-ui,sans-serif;text-align:left;text-shadow:none;margin:6px 0 14px}
 p{margin:0 0 10px;text-align:center;opacity:.9}
 p.count{text-align:left;font-size:14px;opacity:.75;margin:8px 0 2px}
+p.empty{margin:22px 0;opacity:.6}
 .sub{margin:22px 0 8px;font-size:15px;text-align:left;color:var(--ice)}
 
 button{display:flex;align-items:center;gap:12px;width:100%;margin:10px 0;padding:13px 16px;border:1.5px solid #ffffff2b;border-radius:16px;background:#ffffff10;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:transform .12s,border-color .2s,background .2s}
@@ -78,8 +80,45 @@ button.opt.picked{border-color:var(--gold);background:#ffc94d26}
 .pos{flex:none;width:28px;text-align:center;font-size:18px}
 .nm{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .sc{flex:none;padding:1px 10px;border-radius:99px;background:var(--cream);color:#7d0f1c;font-weight:700;font-size:14px}
-#panel.in .opt,#panel.in .row{animation:rise .45s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--i,0)*70ms)}
+#panel.in .opt,#panel.in .row,#panel.in .tree{animation:rise .45s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--i,0)*60ms)}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* archalar ro'yxati */
+.sec{display:flex;justify-content:space-between;align-items:center;margin:20px 2px 6px;font-size:14px;color:var(--ice);letter-spacing:.02em}
+.sec span:last-child{min-width:26px;padding:0 9px;border-radius:99px;background:#ffffff1c;text-align:center;font-weight:700}
+.inp{display:block;width:100%;padding:14px 16px;border:1.5px solid #ffffff2b;border-radius:16px;background:#ffffff10;color:var(--cream);font:inherit;outline:none;transition:border-color .2s,box-shadow .2s}
+.inp::placeholder{color:#fff6e07a}
+.inp:focus{border-color:var(--gold);box-shadow:0 0 0 3px #ffc94d33}
+.search{position:relative;margin:14px 0 0}
+.search .inp{padding-left:44px}
+.search::before{content:"🔍";position:absolute;left:15px;top:50%;translate:0 -50%;font-size:16px;opacity:.7;pointer-events:none}
+button.tree{gap:13px;margin:9px 0;padding:14px 14px 12px;border-radius:18px;background:linear-gradient(180deg,#ffffff16,#ffffff08)}
+button.tree:active{transform:translateY(2px) scale(.985)}
+button.tree.me{border-color:#ffc94d99;background:linear-gradient(100deg,#ffc94d30,#c8202f26 62%,#ffffff0a);box-shadow:0 8px 24px #0006}
+.av{flex:none;position:relative;display:grid;place-items:center;width:46px;height:46px;margin-top:4px;border-radius:50%;font:700 20px/1 'Baloo 2',sans-serif;color:#fff;
+  background:radial-gradient(circle at 32% 26%,#ffffffd9 0 6%,transparent 7%),radial-gradient(circle at 50% 42%,var(--c),color-mix(in srgb,var(--c) 50%,#000));box-shadow:0 4px 10px #0007,inset 0 -3px 6px #0004}
+.av::before{content:"";position:absolute;top:-6px;left:50%;width:15px;height:8px;margin-left:-7.5px;border-radius:3px 3px 1px 1px;background:linear-gradient(#ffe08a,#e0a21c)}
+.av::after{content:"";position:absolute;top:-11px;left:50%;width:8px;height:6px;margin-left:-4px;border:2px solid #ffd35c;border-bottom:0;border-radius:6px 6px 0 0}
+.tx{flex:1;min-width:0}
+.tx b{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:17px;font-weight:700}
+.tx small{display:block;font-size:13px;opacity:.7}
+.go{flex:none;font-size:26px;line-height:1;opacity:.5;padding-right:2px}
+.chip{flex:none;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:700;background:#ffffff1c}
+.chip.ok{background:#2fae5a33;color:#a6f2bd}
+
+/* parol */
+.lock{display:grid;place-items:center;width:88px;height:88px;margin:4px auto 16px;border-radius:50%;font-size:38px;
+  background:radial-gradient(circle at 32% 26%,#ffffffcc 0 5%,transparent 6%),radial-gradient(circle at 50% 42%,#ec4050,#7d0f1c);box-shadow:0 10px 28px #c8202f66,0 0 0 4px #ffc94d33}
+.lock.shake{animation:shake .45s}
+@keyframes shake{20%,60%{translate:-9px 0}40%,80%{translate:9px 0}}
+.pw{position:relative;margin:14px 0 4px}
+.pw .inp{padding-right:58px;letter-spacing:.03em}
+.pw .eye{position:absolute;right:4px;top:0;bottom:0;margin:auto 0;width:46px;height:42px;padding:0;justify-content:center;border:0;background:none;font-size:19px}
+.err{min-height:20px;margin:2px 0 8px;text-align:center;font-size:14px;color:#ff9aa5}
+.note{font-size:14px;opacity:.7}
+
+#toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));translate:-50% 24px;z-index:80;padding:10px 20px;border-radius:99px;background:#0b0e33f2;border:1px solid #ffc94d88;font-weight:700;opacity:0;pointer-events:none;transition:opacity .3s,translate .3s;box-shadow:0 8px 24px #000a}
+#toast.on{opacity:1;translate:-50% 0}
 
 /* yuklanish */
 .loader{padding:34px 0;text-align:center;opacity:.9}
@@ -100,7 +139,7 @@ footer .sm{font-size:13px;opacity:.7}
 </style>
 </head>
 <body>
-<div id="snow"></div><div id="fx"></div>
+<div id="snow"></div><div id="fx"></div><div id="toast"></div>
 <main>
   <div class="hero">
     <div class="tag"><b>Made by<small>Anvar</small></b></div>
@@ -118,18 +157,22 @@ footer .sm{font-size:13px;opacity:.7}
 <script>
 const tg = Telegram.WebApp, $ = id => document.getElementById(id), P = $('panel');
 const API = 'https://rvumyrdnjonqalykfkdv.supabase.co/functions/v1/archa';
-const owner = new URLSearchParams(location.search).get('owner') || tg.initDataUnsafe?.start_param || null;
-let S, n = 0, answers = {}, pending = 0, chain = Promise.resolve();
+const startRaw = new URLSearchParams(location.search).get('owner') || tg.initDataUnsafe?.start_param || '';
+let S = null, L = null, cur = /^\d+$/.test(startRaw) ? Number(startRaw) : null;
+let n = 0, answers = {}, pending = 0, chain = Promise.resolve(), H = 1344;
+const pws = {};
 tg.ready(); tg.expand();
 try { tg.setHeaderColor('#0b0e33'); tg.setBackgroundColor('#0b0e33'); } catch {}
 
 const buzz = () => { try { tg.HapticFeedback.impactOccurred('light'); } catch {} };
 const el = (tag, text = '', parent = P, cls = '') => Object.assign(parent.appendChild(document.createElement(tag)), { textContent: text, className: cls });
-const btn = (text, fn, cls) => {
-  const b = el('button', text, P, cls);
+const btn = (text, fn, cls, parent = P) => {
+  const b = el('button', text, parent, cls);
   b.onclick = () => { if (pending) return; buzz(); fn(b); };
   return b;
 };
+let tt;
+function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => e.classList.remove('on'), 2400); }
 
 /* bo'limlar orasida: konfet tayoqchasi pardasi */
 function go(render, dir = 'fwd') {
@@ -152,29 +195,45 @@ function loader(text) { const d = el('div', '', P, 'loader'); el('b', '❄', d);
 
 function fail(msg) {
   tg.showAlert(msg);
-  if (S) { n = 0; answers = {}; home(); }
-  else go(() => { el('p', 'Ulanib bo‘lmadi.'); btn('Qayta urinish', () => { go(() => loader('Yuklanmoqda…')); call('state'); }, 'main'); });
+  n = 0; answers = {};
+  if (S && !S.locked && S.owner === cur) home();
+  else if (L) showList();
+  else go(() => { el('p', 'Ulanib bo‘lmadi.'); btn('Qayta urinish', () => { go(() => loader('Yuklanmoqda…')); boot(); }, 'main'); });
 }
-async function call(action) {
+async function call(action, extra = {}) {
   try {
-    const r = await (await fetch(API, { method: 'POST', body: JSON.stringify({ initData: tg.initData, action, owner, answers }) })).json();
+    const r = await (await fetch(API, { method: 'POST', body: JSON.stringify({ initData: tg.initData, action, owner: cur, answers, password: pws[cur] || '', ...extra }) })).json();
     if (r.error) return fail(r.error);
-    S = r; n = 0; answers = {}; draw(); home();
+    n = 0; answers = {};
+    if (action === 'list') { L = r; return showList(); }
+    S = r;
+    if (S.locked) return lockScreen(!!S.wrong);
+    draw(); home();
     if (action === 'save' || action === 'submit') setTimeout(celebrate, 700);
+    if (action === 'setpw') toast(S.hasPw ? 'Parol saqlandi 🔒' : 'Parol olib tashlandi 🔓');
   } catch { fail('Internet bilan aloqa yo‘q. Qayta urinib ko‘ring.'); }
 }
+const boot = () => cur ? call('state') : call('list');
+const openTree = id => { cur = id; go(() => loader('Archa ochilmoqda…')); call('state'); };
+const toList = () => { go(() => loader('Yuklanmoqda…')); call('list'); };
 
+/* sahna */
 let ti = 0;
+function scene(compact) {
+  document.querySelector('.hero').classList.toggle('compact', compact);
+  H = compact ? 600 : 1344;
+  $('scene').innerHTML = ''; ti = 0;
+}
 function toy(x, y, name, e) {
   const d = el('div', '', $('scene'), e ? 'toy' : 'toy star');
-  d.style.left = x / 7.56 + '%'; d.style.top = y / 13.44 + '%';
+  d.style.left = x / 7.56 + '%'; d.style.top = y / H * 100 + '%';
   d.style.setProperty('--d', (ti++ * .05) + 's');
   const set = !e ? ['star'] : e.score < 10 ? [14, 15, 18] : e.score < 20 ? [0, 1, 2, 3, 4] : [8, 9, 10, 11, 16];
   el('img', '', d).src = `toys/${set[(+e?.id || 0) % set.length]}.png`;
   el('span', name, d);
 }
 function draw() {
-  $('scene').innerHTML = ''; ti = 0;
+  scene(false);
   const [first, ...rest] = S.entries;
   if (first) toy(380, 290, `${first.name} ${first.score}`);
   let k = 0;
@@ -185,15 +244,114 @@ function draw() {
   });
 }
 
+/* archalar ro'yxati */
+const COLORS = ['#e63a4a', '#f2a900', '#2f86e0', '#2fae5a', '#a855f7', '#14b8a6', '#f97316'];
+const initial = s => ([...String(s).trim()][0] || '?').toUpperCase();
+function card(t, i, parent) {
+  const b = btn('', () => openTree(t.id), 'tree' + (t.mine ? ' me' : ''), parent);
+  b.style.setProperty('--i', Math.min(i, 10));
+  const av = el('span', initial(t.name), b, 'av'); av.style.setProperty('--c', COLORS[t.id % COLORS.length]);
+  const tx = el('span', '', b, 'tx');
+  el('b', t.mine ? 'Mening archam' : t.name, tx);
+  el('small', t.n ? `🎁 ${t.n} ta o‘yinchoq` : 'Hali o‘yinchoq yo‘q', tx);
+  if (t.done !== null && t.done !== undefined) el('span', `✓ ${t.done}/30`, b, 'chip ok');
+  else if (t.locked) el('span', '🔒', b, 'chip');
+  else el('span', '›', b, 'go');
+}
+function showList() {
+  scene(true); toy(380, 290, `${L.trees.length} ta archa`);
+  go(() => {
+    el('h1', 'Archalar');
+    el('p', 'Istalgan archaga kiring va egasini qanchalik bilishingizni sinab ko‘ring.');
+    const mine = L.trees.find(t => t.mine), others = L.trees.filter(t => !t.mine);
+    if (mine) card(mine, 0, P);
+    else {
+      const b = btn('', () => openTree(L.me), 'tree me'); b.style.setProperty('--i', 0);
+      const av = el('span', '＋', b, 'av'); av.style.setProperty('--c', '#f2a900');
+      const tx = el('span', '', b, 'tx'); el('b', 'Archamni yarating', tx); el('small', '50 ta savolga javob bering', tx);
+      el('span', '›', b, 'go');
+    }
+    let q;
+    if (others.length > 4) {
+      const s = el('div', '', P, 'search');
+      q = el('input', '', s, 'inp'); q.type = 'search'; q.placeholder = 'Ism bo‘yicha qidirish'; q.autocomplete = 'off';
+    }
+    const sec = el('div', '', P, 'sec'); el('span', 'Do‘stlar archalari', sec); const cnt = el('span', '', sec);
+    const box = el('div', '', P);
+    const fill = (f = '') => {
+      box.innerHTML = '';
+      const k = f.trim().toLowerCase(), arr = others.filter(t => t.name.toLowerCase().includes(k));
+      cnt.textContent = arr.length;
+      arr.forEach((t, i) => card(t, i, box));
+      if (!arr.length) el('p', others.length ? 'Hech narsa topilmadi.' : 'Hali boshqa archa yo‘q. Do‘stlaringizni taklif qiling!', box, 'empty');
+    };
+    if (q) q.oninput = () => fill(q.value);
+    fill();
+  });
+}
+
+/* parol */
+function pwField(placeholder) {
+  const w = el('div', '', P, 'pw'), inp = el('input', '', w, 'inp');
+  inp.type = 'password'; inp.placeholder = placeholder; inp.autocomplete = 'off'; inp.maxLength = 32; inp.enterKeyHint = 'go';
+  const eye = el('button', '👁', w, 'eye'); eye.type = 'button';
+  eye.onclick = () => { inp.type = inp.type === 'password' ? 'text' : 'password'; buzz(); };
+  return inp;
+}
+function lockScreen(wrong) {
+  scene(true); toy(380, 290, '🔒 ' + (S.name || 'Parolli archa'));
+  go(() => {
+    el('div', '🔒', P, 'lock' + (wrong ? ' shake' : ''));
+    el('h1', `${S.name || 'Do‘stingiz'} archasi`);
+    el('p', 'Bu archa parol bilan himoyalangan. Parolni archa egasidan so‘rang.');
+    const inp = pwField('Parolni kiriting');
+    el('div', wrong ? 'Parol noto‘g‘ri. Qayta urinib ko‘ring.' : '', P, 'err');
+    const open = () => {
+      const v = inp.value.trim();
+      if (!v) return inp.focus();
+      pws[cur] = v; go(() => loader('Tekshirilmoqda…')); call('state');
+    };
+    inp.onkeydown = e => { if (e.key === 'Enter') open(); };
+    btn('Archani ochish', open, 'main');
+    btn('Barcha archalar', toList, 'ghost');
+    setTimeout(() => { try { inp.focus(); } catch {} }, 700);
+  });
+}
+function pwScreen() {
+  go(() => {
+    el('div', S.hasPw ? '🔒' : '🔓', P, 'lock');
+    el('h1', 'Archa paroli');
+    el('p', S.hasPw
+      ? 'Archangiz hozir parol bilan himoyalangan. Yangi parol kiriting yoki parolni olib tashlang.'
+      : 'Parol qo‘ysangiz, archangizga faqat parolni bilganlar kira oladi. Qo‘ymasangiz, hamma kira oladi.');
+    const inp = pwField('Yangi parol (3–32 belgi)');
+    el('div', '', P, 'err');
+    const save = () => {
+      const v = inp.value.trim();
+      if (v.length < 3) { tg.showAlert('Parol kamida 3 ta belgidan iborat bo‘lsin.'); return; }
+      go(() => loader('Saqlanmoqda…')); call('setpw', { password: v });
+    };
+    inp.onkeydown = e => { if (e.key === 'Enter') save(); };
+    btn('Parolni saqlash', save, 'main');
+    if (S.hasPw) btn('Parolni olib tashlash', () => { go(() => loader('Saqlanmoqda…')); call('setpw', { password: '' }); }, 'ghost');
+    btn('Orqaga', () => home('back'), 'ghost');
+  });
+}
+
+/* asosiy ekran */
 function home(dir) {
   go(() => {
     el('h1', `${S.name || 'Do‘stingiz'} archasi`);
     if (!S.exists) {
       if (!S.mine) el('p', 'Bu archa hali tayyor emas.');
       else { el('p', 'O‘zingiz haqingizda 50 ta savolga javob bering.'); btn('Archamni yaratish', () => ask(), 'main'); }
-    } else if (S.mine) btn('Do‘stlarga yuborish', () => tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(S.link) + '&text=' + encodeURIComponent('Meni qanchalik bilasiz? Archamga o‘yinchoq iling!')), 'main');
-    else if (S.questions.length) { el('p', '30 ta savol. Faqat bir marta yechish mumkin.'); btn('Testni boshlash', () => ask(), 'main'); }
-    if (!S.mine) btn('O‘z archamni ochish', () => location.search = '?owner=' + S.me, 'ghost');
+    } else if (S.mine) {
+      btn('Do‘stlarga yuborish', () => tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(S.link) + '&text=' + encodeURIComponent('Meni qanchalik bilasiz? Archamga o‘yinchoq iling!')), 'main');
+      el('p', S.hasPw ? '🔒 Archangiz parol bilan himoyalangan.' : '🔓 Archangizga hamma kira oladi.', P, 'note');
+      btn(S.hasPw ? 'Parolni o‘zgartirish' : 'Parol qo‘yish', pwScreen, 'ghost');
+    } else if (S.questions.length) { el('p', '30 ta savol. Faqat bir marta yechish mumkin.'); btn('Testni boshlash', () => ask(), 'main'); }
+    else el('p', 'Siz bu testni yechib bo‘lgansiz ✓');
+    btn('Barcha archalar', toList, 'ghost');
     if (S.entries.length) {
       el('div', 'Archadagi o‘yinchoqlar', P, 'sub');
       const list = el('div', '', P);
@@ -226,6 +384,7 @@ function ask(dir) {
       el('span', 'ABCD'[i], b, 'k'); el('span', o, b);
     });
     if (n) btn('Orqaga', () => { n--; ask('back'); }, 'ghost');
+    else btn('Bekor qilish', () => { answers = {}; home('back'); }, 'ghost');
     window.scrollTo({ top: $('stage').offsetTop - 12, behavior: 'smooth' });
   }, dir);
 }
@@ -252,7 +411,7 @@ function celebrate() {
   }
 })();
 
-call('state');
+boot();
 </script>
 </body>
 </html>
