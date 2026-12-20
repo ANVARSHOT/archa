@@ -13,7 +13,6 @@ body{background:var(--bg);color:var(--fg);font:16px system-ui,sans-serif;display
 .tabs{display:flex;gap:24px;padding:18px 20px 6px;font-size:28px;font-weight:700}
 .tabs span{color:var(--mut);font-weight:500}
 .tabs b{position:relative}
-.tabs .ver{margin-left:auto;font-size:13px;font-weight:800;color:var(--pk);align-self:center}
 .tabs b:after{content:"";position:absolute;left:8px;bottom:-8px;width:26px;height:4px;border-radius:2px;background:var(--pk)}
 main{flex:1;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:18px 16px;gap:14px}
 .bar{width:100%;max-width:380px;display:flex;gap:10px;align-items:center}
@@ -119,7 +118,7 @@ textarea.inp{resize:none;font-family:inherit}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head>
 <body>
-<div class="tabs"><b id="ttl">Game</b><span id="sub">Top</span><span class="ver">v2</span></div>
+<div class="tabs"><b id="ttl">Game</b><span id="sub">Top</span></div>
 <main id="vg">
   <div class="bar"><div class="logo">2048</div>
     <div class="sc">BALL<div id="sc">0</div></div>
@@ -574,15 +573,8 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
   function paintStatus(){var e=document.getElementById('cst');if(!cur){e.textContent='';return}e.textContent=(isOn(cur)?'🟢 ':'')+stText(cur);e.style.color=isOn(cur)?'#2dbf6c':''}
   function relIds(){return Object.keys(myFollowers).concat(Object.keys(myFollows),convList().map(function(c){return c.o}))}
   var vv=window.visualViewport;
-  function fit(){
-    var h=(vv&&vv.height)||window.innerHeight,t=(vv&&vv.offsetTop)||0,lt=document.activeElement===document.getElementById('t');
-    window.scrollTo(0,0);chat.style.bottom='auto';chat.style.top=t+'px';chat.style.height=h+'px';
-    if(curScr==='sConv'&&lt)box.scrollTop=box.scrollHeight}
-  function fitSoon(){fit();setTimeout(fit,120);setTimeout(fit,350);setTimeout(fit,700)}
+  function fit(){if(!vv)return;window.scrollTo(0,0);chat.style.bottom='auto';chat.style.top=vv.offsetTop+'px';chat.style.height=vv.height+'px';if(curScr==='sConv'&&document.activeElement===document.getElementById('t'))box.scrollTop=box.scrollHeight}
   if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}
-  window.addEventListener('resize',fit);window.addEventListener('orientationchange',fitSoon);
-  document.addEventListener('focusin',function(e){if(e.target&&e.target.id==='t'){fitSoon();setTimeout(function(){e.target.scrollIntoView&&box&&(box.scrollTop=box.scrollHeight)},400)}});
-  document.addEventListener('focusout',function(){setTimeout(fitSoon,50)});
   function setProf(p){if(!p||!p.id)return;names[p.id]=p.username;P[p.id]={avatar_path:p.avatar_path||null,bio:p.bio||'',theme:p.theme||'#ff3d85',emoji:p.emoji||'',seen:p.last_seen?new Date(p.last_seen).getTime():null}}
   function hdr(id){return(P[id]&&P[id].emoji?P[id].emoji+' ':'')+pname(id)}
   function lum(h){return(.299*parseInt(h.substr(1,2),16)+.587*parseInt(h.substr(3,2),16)+.114*parseInt(h.substr(5,2),16))/255}
