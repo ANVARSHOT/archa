@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>2048</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <style>
 :root{--bg:#fff;--fg:#1c1b1f;--mut:#8b8b95;--card:#f3f3f6;--pk:#ff3d85;--them:#ececf1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141417;--fg:#f0f0f4;--card:#232328;--them:#2c2c33}}
@@ -164,7 +164,7 @@ textarea.inp{resize:none;font-family:inherit}
     <button id="psave" class="fb on" style="padding:12px">Saqlash</button>
   </div>
   <div id="sConv" class="scr">
-    <div id="cbar" style="height:3px"></div><div id="cbio" class="mut" style="text-align:center;padding:2px 12px"></div>
+    <div id="cbar" style="height:3px"></div><div id="cst" class="mut" style="text-align:center;padding:4px 12px 0;font-size:13px"></div><div id="cbio" class="mut" style="text-align:center;padding:2px 12px"></div>
     <div id="msgs"></div>
     <form id="f"><button type="button" class="ib" id="bAtt">📎</button><input id="t" autocomplete="off" placeholder="Xabar..."><button type="button" class="ib" id="bMic">🎤</button><button>Yuborish</button></form>
     <div id="recbar"><button type="button" class="ib" id="rcan">✕</button><span id="rtm">● 0:00</span><button type="button" id="rsend">Yuborish</button></div>
@@ -397,14 +397,14 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
   }
 
   var chat=document.getElementById('chat'),note=document.getElementById('note'),list=document.getElementById('list'),box=document.getElementById('msgs'),ct=document.getElementById('ct'),back=document.getElementById('back');
-  var sb=null,meId=null,P={},urlC={},rendered={},renderedFor=null,rec=null,hold=false,upl=0,pd=null,curScr=null,names={},myFollows={},myFollowers={},pollT=null,allMsgs=[],searchRes=[],chan=null,tab='chats',q='',cur=null,ready=false,qt=null;
+  var pingT=null,sb=null,meId=null,P={},urlC={},rendered={},renderedFor=null,rec=null,hold=false,upl=0,pd=null,curScr=null,names={},myFollows={},myFollowers={},pollT=null,allMsgs=[],searchRes=[],chan=null,tab='chats',q='',cur=null,ready=false,qt=null;
   function el(t,c){var e=document.createElement(t);if(c)e.className=c;return e}
   function pname(id){return names[id]?String(names[id]):'Foydalanuvchi'}
   function scr(n){curScr=n;['sSetup','sMain','sConv','sProf'].forEach(function(i){document.getElementById(i).style.display=(i===n)?'flex':'none'});back.style.visibility=(n==='sConv'||n==='sProf')?'visible':'hidden';document.getElementById('prb').style.visibility=(n==='sMain'||n==='sConv')?'visible':'hidden';ct.textContent=n==='sConv'?hdr(cur):n==='sProf'?'Profil':'Chat'}
   function hue(id){var h=0;for(var i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))%360;return 'hsl('+h+',55%,52%)'}
   function mkRow(id,subt){
     var r=el('div','pr'),a=el('div','av2');paintAv(a,id);
-    var t=el('div','pn'),n=el('b'),s=el('div','mut');n.textContent=hdr(id);s.textContent=subt||'';
+    var t=el('div','pn'),n=el('b'),s=el('div','mut');n.textContent=hdr(id)+(isOn(id)?' 🟢':'');s.textContent=subt||'';
     t.appendChild(n);t.appendChild(s);r.appendChild(a);r.appendChild(t);return r;
   }
   function empty(t){var d=el('div','mut');d.style.cssText='text-align:center;padding:28px 12px';d.textContent=t;list.appendChild(d)}
@@ -494,10 +494,10 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
     try{sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true}})}catch(e){return false}
     return true;
   }
-  function loadNames(ids){
-    ids=ids.filter(function(x,i){return x&&!names[x]&&ids.indexOf(x)===i});
+  function loadNames(ids,force){
+    ids=ids.filter(function(x,i){return x&&(force||!names[x])&&ids.indexOf(x)===i});
     if(!ids.length)return Promise.resolve();
-    return sb.from('chat_profiles').select('id,username,avatar_path,bio,theme,emoji').in('id',ids).then(function(r){(r.data||[]).forEach(setProf)});
+    return sb.from('chat_profiles').select('id,username,avatar_path,bio,theme,emoji,last_seen').in('id',ids).then(function(r){(r.data||[]).forEach(setProf)});
   }
   function addMsg(x){
     if(!x||(x.sender!==meId&&x.recipient!==meId))return;
@@ -507,7 +507,7 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
   }
   async function startData(){
     ready=false;note.textContent='Yuklanmoqda…';
-    var me=await sb.from('chat_profiles').select('id,username,avatar_path,bio,theme,emoji').eq('id',meId).maybeSingle();
+    var me=await sb.from('chat_profiles').select('id,username,avatar_path,bio,theme,emoji,last_seen').eq('id',meId).maybeSingle();
     if(!me.data){note.textContent='Profil topilmadi. Qaytadan ro‘yxatdan o‘ting.';scr('sSetup');return}
     setProf(me.data);applyTheme();
     var f=await sb.from('chat_follows').select('followee').eq('follower',meId);
@@ -519,10 +519,10 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
     if(chan)sb.removeChannel(chan);
     chan=sb.channel('msgs-'+meId).on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_messages'},function(pl){addMsg(pl.new)}).subscribe();
     ready=true;note.textContent='';scr('sMain');renderList();doSearch();
-    clearInterval(pollT);pollT=setInterval(function(){if(!document.hidden)loadFollowers()},15000);
+    clearInterval(pollT);clearInterval(pingT);ping();pingT=setInterval(ping,30000);pollT=setInterval(function(){if(document.hidden)return;loadFollowers();loadNames(relIds(),true).then(function(){refresh();paintStatus()})},15000);
   }
   function stopData(){
-    clearInterval(pollT);pollT=null;myFollowers={};
+    clearInterval(pollT);pollT=null;clearInterval(pingT);myFollowers={};
     if(chan&&sb){sb.removeChannel(chan)}chan=null;
     names={};P={};urlC={};rendered={};renderedFor=null;pd=null;cancelRec();myFollows={};allMsgs=[];searchRes=[];cur=null;ready=false;list.textContent='';box.textContent='';
   }
@@ -566,7 +566,15 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
       meId=r.data.user.id;startData();
     });
   };
-  function setProf(p){if(!p||!p.id)return;names[p.id]=p.username;P[p.id]={avatar_path:p.avatar_path||null,bio:p.bio||'',theme:p.theme||'#ff3d85',emoji:p.emoji||''}}
+  function ping(f){if(sb&&meId&&(f===true||!document.hidden))sb.from('chat_profiles').update({last_seen:new Date().toISOString()}).eq('id',meId).then(function(){})}
+  function isOn(id){var p=P[id];return !!(p&&p.seen&&Date.now()-p.seen<75000)}
+  function stText(id){var p=P[id];if(!p||!p.seen)return '';var d=Date.now()-p.seen;if(d<75000)return 'Hozir onlayn';var m=Math.floor(d/60000);if(m<60)return m+' daqiqa oldin onlayn edi';var h=Math.floor(m/60);if(h<24)return h+' soat oldin onlayn edi';var k=Math.floor(h/24);return k===1?'Kecha onlayn edi':k+' kun oldin onlayn edi'}
+  function paintStatus(){var e=document.getElementById('cst');if(!cur){e.textContent='';return}e.textContent=(isOn(cur)?'🟢 ':'')+stText(cur);e.style.color=isOn(cur)?'#2dbf6c':''}
+  function relIds(){return Object.keys(myFollowers).concat(Object.keys(myFollows),convList().map(function(c){return c.o}))}
+  var vv=window.visualViewport;
+  function fit(){if(!vv)return;window.scrollTo(0,0);chat.style.bottom='auto';chat.style.top=vv.offsetTop+'px';chat.style.height=vv.height+'px';if(curScr==='sConv'&&document.activeElement===document.getElementById('t'))box.scrollTop=box.scrollHeight}
+  if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}
+  function setProf(p){if(!p||!p.id)return;names[p.id]=p.username;P[p.id]={avatar_path:p.avatar_path||null,bio:p.bio||'',theme:p.theme||'#ff3d85',emoji:p.emoji||'',seen:p.last_seen?new Date(p.last_seen).getTime():null}}
   function hdr(id){return(P[id]&&P[id].emoji?P[id].emoji+' ':'')+pname(id)}
   function lum(h){return(.299*parseInt(h.substr(1,2),16)+.587*parseInt(h.substr(3,2),16)+.114*parseInt(h.substr(5,2),16))/255}
   function applyTheme(){var t=(P[meId]&&P[meId].theme)||'#ff3d85';chat.style.setProperty('--mine',t);chat.style.setProperty('--minefg',lum(t)>.62?'#1c1b1f':'#fff')}
@@ -595,7 +603,7 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
     if(renderedFor!==cur){box.textContent='';rendered={};renderedFor=cur}
     var add=false;allMsgs.filter(function(m){return other(m)===cur}).slice(-200).forEach(function(m){if(rendered[m.id])return;rendered[m.id]=1;box.appendChild(bubble(m));add=true});
     if(add)box.scrollTop=box.scrollHeight}
-  function openConv(id){cur=id;renderedFor=null;scr('sConv');renderConv();convForm();
+  function openConv(id){cur=id;renderedFor=null;scr('sConv');renderConv();convForm();paintStatus();
     var p=P[id]||{};document.getElementById('cbio').textContent=p.bio||'';document.getElementById('cbar').style.background=p.theme||'transparent'}
   // ----- Media yuborish -----
   function sendMedia(blob,kind,mime,ext,dur,label){
@@ -604,10 +612,10 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
     var to=cur,path=meId+'/'+Date.now()+'_'+Math.random().toString(36).slice(2,8)+'.'+ext;
     upl++;note.textContent='Yuborilmoqda…';
     return sb.storage.from('chat-media').upload(path,blob,{contentType:mime,cacheControl:'3600',upsert:false}).then(function(r){
-      if(r.error)throw r.error;
+      if(r.error)throw new Error('yuklash: '+r.error.message);
       return sb.from('chat_messages').insert({sender:meId,recipient:to,body:label,kind:kind,media_path:path,duration:dur||null}).select().single()
-    }).then(function(r){if(r.error){sb.storage.from('chat-media').remove([path]);throw r.error}note.textContent='';addMsg(r.data)})
-    .catch(function(e){note.textContent='Yuborilmadi: '+((e&&e.message)||'xatolik')})
+    }).then(function(r){if(r.error){sb.storage.from('chat-media').remove([path]);throw new Error('saqlash: '+r.error.message)}note.textContent='';addMsg(r.data)})
+    .catch(function(e){note.textContent='Yuborilmadi: '+((e&&(e.message||e.name))||'xatolik')})
     .then(function(){upl--;if(document.hidden&&!rec&&!upl)lock()})}
   function shrink(f,max,q,sq){return new Promise(function(res,rej){var u=URL.createObjectURL(f),im=new Image();
     im.onload=function(){var w=im.naturalWidth,h=im.naturalHeight,sx=0,sy=0,sw=w,sh=h,tw,th;
@@ -651,7 +659,7 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
         sendMedia(new Blob(ch,{type:ty}),'audio',ty,ex,d,'🎤 Ovozli xabar')};
       mr.start();rec=r;recUI(true);
       r.iv=setInterval(function(){var x=(Date.now()-t0)/1000;document.getElementById('rtm').textContent='● '+fd(x);if(x>=300)stopRec(true)},250);
-    }).catch(function(){note.textContent='Mikrofonga ruxsat berilmadi.'}).then(function(){hold=false})};
+    }).catch(function(e){note.textContent='Mikrofon: '+((e&&(e.name||e.message))||'xato')}).then(function(){hold=false})};
   // ----- Profil -----
   var pav=document.getElementById('pav'),pemo=document.getElementById('pemo'),pbio=document.getElementById('pbio'),SW=['#ff3d85','#e63946','#ff8a1f','#f2b01e','#2dbf6c','#0aa5e0','#3d5afe','#9b4cf0','#111827'];
   function drawProf(){
@@ -678,7 +686,7 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
     try{
       if(pd.file){var np=meId+'/avatar_'+Date.now()+'.jpg',u=await sb.storage.from('chat-avatars').upload(np,pd.file,{contentType:'image/jpeg',upsert:false});if(u.error)throw u.error;up.avatar_path=np}
       else if(pd.del)up.avatar_path=null;
-      var r=await sb.from('chat_profiles').update(up).eq('id',meId).select('id,username,avatar_path,bio,theme,emoji').single();
+      var r=await sb.from('chat_profiles').update(up).eq('id',meId).select('id,username,avatar_path,bio,theme,emoji,last_seen').single();
       if(r.error)throw r.error;
       if(old&&old!==r.data.avatar_path)sb.storage.from('chat-avatars').remove([old]);
       setProf(r.data);applyTheme();pd=null;note.textContent='Saqlandi ✓';scr('sMain');renderList();
@@ -694,7 +702,7 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
       if(r.error)note.textContent='Yuborilmadi. Ikkalangiz bir-biringizni follow qilishingiz kerak.';else{note.textContent='';addMsg(r.data)}
     });
   };
-  function lock(){chat.style.display='none';document.getElementById('lb').style.display='none';scr(null);stopData();note.textContent=''}
+  function lock(){ping(true);chat.style.display='none';document.getElementById('lb').style.display='none';scr(null);stopData();note.textContent=''}
   document.getElementById('lock').onclick=lock;
   document.getElementById('chg').onclick=function(){openPin('change')};
   document.addEventListener('visibilitychange',function(){if(document.hidden){if(!hold&&!rec&&!upl)lock()}else setTimeout(function(){hold=false},1500)});
