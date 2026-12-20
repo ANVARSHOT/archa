@@ -536,8 +536,10 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
     var f=await sb.from('chat_follows').select('followee').eq('follower',meId);
     myFollows={};(f.data||[]).forEach(function(x){myFollows[x.followee]=1});
     await loadFollowers();
-    var m=await sb.from('chat_messages').select('*').or('sender.eq.'+meId+',recipient.eq.'+meId).order('created_at',{ascending:false}).limit(500);
-    allMsgs=(m.data||[]).reverse();
+    var all=[],from=0,pg;
+    for(;;){pg=await sb.from('chat_messages').select('*').or('sender.eq.'+meId+',recipient.eq.'+meId).order('created_at',{ascending:false}).range(from,from+999);
+      var dd=pg.data||[];all=all.concat(dd);if(pg.error||dd.length<1000||from>=19000)break;from+=1000}
+    allMsgs=all.reverse();
     await loadNames(allMsgs.map(other));
     if(chan)sb.removeChannel(chan);
     chan=sb.channel('msgs-'+meId).on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_messages'},function(pl){addMsg(pl.new)}).subscribe();
@@ -632,9 +634,15 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
       if(k==='audio'&&m.duration){var d=el('div','dur');d.textContent=fd(m.duration);b.appendChild(d)}
     }).catch(function(){b.textContent='⚠️ Yuklab bo‘lmadi'});
     return b}
+  var lim=200;
   function renderConv(){
-    if(renderedFor!==cur){box.textContent='';rendered={};renderedFor=cur}
-    var add=false;allMsgs.filter(function(m){return other(m)===cur}).slice(-200).forEach(function(m){if(rendered[m.id])return;rendered[m.id]=1;box.appendChild(bubble(m));add=true});
+    if(renderedFor!==cur){box.textContent='';rendered={};renderedFor=cur;lim=200}
+    var arr=allMsgs.filter(function(m){return other(m)===cur}),add=false;
+    arr.slice(-lim).forEach(function(m){if(rendered[m.id])return;rendered[m.id]=1;box.appendChild(bubble(m));add=true});
+    var ob=document.getElementById('oldb');
+    if(arr.length>lim){if(!ob){ob=el('button','fb');ob.id='oldb';ob.type='button';ob.style.cssText='align-self:center;flex:none;margin:4px 0';ob.textContent='⬆ Oldingi xabarlar';
+      ob.onclick=function(){var h=box.scrollHeight;lim+=200;box.textContent='';rendered={};renderConv();box.scrollTop=box.scrollHeight-h};box.insertBefore(ob,box.firstChild)}}
+    else if(ob)ob.remove();
     if(add)box.scrollTop=box.scrollHeight}
   function openConv(id){cur=id;renderedFor=null;scr('sConv');renderConv();convForm();paintStatus();
     var p=P[id]||{};document.getElementById('cbio').textContent=p.bio||'';document.getElementById('cbar').style.background=p.theme||'transparent'}
