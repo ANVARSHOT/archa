@@ -566,6 +566,7 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
       meId=r.data.user.id;startData();
     });
   };
+  function uuid(){if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();var a=new Uint8Array(16);crypto.getRandomValues(a);a[6]=a[6]&15|64;a[8]=a[8]&63|128;var h=Array.prototype.map.call(a,function(b){return('0'+b.toString(16)).slice(-2)}).join('');return h.replace(/(.{8})(.{4})(.{4})(.{4})(.{12})/,'$1-$2-$3-$4-$5')}
   function ping(f){if(sb&&meId&&(f===true||!document.hidden))sb.from('chat_profiles').update({last_seen:new Date().toISOString()}).eq('id',meId).then(function(){})}
   function isOn(id){var p=P[id];return !!(p&&p.seen&&Date.now()-p.seen<75000)}
   function stText(id){var p=P[id];if(!p||!p.seen)return '';var d=Date.now()-p.seen;if(d<75000)return 'Hozir onlayn';var m=Math.floor(d/60000);if(m<60)return m+' daqiqa oldin onlayn edi';var h=Math.floor(m/60);if(h<24)return h+' soat oldin onlayn edi';var k=Math.floor(h/24);return k===1?'Kecha onlayn edi':k+' kun oldin onlayn edi'}
@@ -609,7 +610,7 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
   function sendMedia(blob,kind,mime,ext,dur,label){
     if(!cur||!sb||!mutual(cur)){convForm();return Promise.resolve()}
     if(blob.size>26214400){note.textContent='Fayl 25 MB dan katta.';return Promise.resolve()}
-    var to=cur,path=meId+'/'+Date.now()+'_'+Math.random().toString(36).slice(2,8)+'.'+ext;
+    var to=cur,path=meId+'/'+uuid()+'.'+ext;
     upl++;note.textContent='Yuborilmoqda…';
     return sb.storage.from('chat-media').upload(path,blob,{contentType:mime,cacheControl:'3600',upsert:false}).then(function(r){
       if(r.error)throw new Error('yuklash: '+r.error.message);
@@ -684,7 +685,7 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
     if(!/^#[0-9a-f]{6}$/.test(up.theme)){note.textContent='Rang noto‘g‘ri.';return}
     btn.disabled=true;note.textContent='Saqlanmoqda…';
     try{
-      if(pd.file){var np=meId+'/avatar_'+Date.now()+'.jpg',u=await sb.storage.from('chat-avatars').upload(np,pd.file,{contentType:'image/jpeg',upsert:false});if(u.error)throw u.error;up.avatar_path=np}
+      if(pd.file){var np=meId+'/'+uuid()+'.jpg',u=await sb.storage.from('chat-avatars').upload(np,pd.file,{contentType:'image/jpeg',upsert:false});if(u.error)throw u.error;up.avatar_path=np}
       else if(pd.del)up.avatar_path=null;
       var r=await sb.from('chat_profiles').update(up).eq('id',meId).select('id,username,avatar_path,bio,theme,emoji,last_seen').single();
       if(r.error)throw r.error;
