@@ -111,7 +111,11 @@ nav .i i{font-style:normal;font-size:24px;filter:grayscale(1);opacity:.6}
 nav .on{color:var(--pk)}nav .on i{filter:none;opacity:1}
 #mid{width:60px;height:60px;border-radius:50%;border:0;background:var(--pk);color:#fff;font-size:26px;margin-top:-22px;box-shadow:0 4px 12px rgba(255,61,133,.4)}
 #pin,#chat{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
-#pin{align-items:center;justify-content:center;gap:16px}
+#pin{align-items:center;justify-content:center;gap:16px;z-index:8}
+#pinT{font-size:20px}#pinS{color:var(--mut);font-size:14px;text-align:center;padding:0 24px;min-height:20px}
+#pinMenu{display:none;flex-direction:column;gap:12px;width:min(300px,80vw)}
+#pinMenu button,#pinX{border:0;border-radius:14px;padding:14px;font-size:16px;background:var(--card);color:var(--fg)}
+#pinMenu #pinSet{background:var(--pk);color:#fff}#pinMenu #pinDel{color:#e63946}
 #dots{font-size:30px;letter-spacing:10px;height:36px}
 .keys{display:grid;grid-template-columns:repeat(3,72px);gap:12px}
 .keys button{height:72px;border-radius:50%;border:0;background:var(--card);color:var(--fg);font-size:24px}
@@ -157,6 +161,7 @@ textarea.inp{resize:none;font-family:inherit}
 #spv .c img,#spv .c video{width:min(70vw,300px);height:min(70vw,300px);object-fit:contain}
 #spv .c button{border:0;background:var(--pk);color:#fff;border-radius:20px;padding:10px 22px;font-size:15px}
 #bStk{padding:0 4px;display:flex;align-items:center}#bStk img{width:30px;height:auto;display:block;transition:transform .12s}#bStk.on img{transform:scale(1.15)}
+#msgs{overscroll-behavior:contain}#pull{text-align:center;font-size:13px}#pull:not(:empty){padding:6px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head>
@@ -180,7 +185,9 @@ textarea.inp{resize:none;font-family:inherit}
   <div class="i" data-v="me"><i>🙂</i>Profil</div>
 </nav>
 
-<div id="pin"><div id="dots"></div><div class="keys" id="keys"></div></div>
+<div id="pin"><b id="pinT"></b><div id="pinS"></div><div id="dots"></div><div class="keys" id="keys"></div>
+  <div id="pinMenu"><button type="button" id="pinSet"></button><button type="button" id="pinDel">PIN’ni o‘chirish</button></div>
+  <button type="button" id="pinX">Orqaga</button></div>
 <div id="chat">
   <div class="top"><button id="back" style="visibility:hidden">‹</button><span id="cav"></span><div id="tw"><b id="ct">Chat</b><small id="cst"></small></div><span><button id="prb" style="visibility:hidden">👤</button> <button id="chg">PIN</button> <button id="lock">Yopish</button></span></div>
   <div id="note"></div>
@@ -447,7 +454,19 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
   '123456789C0<'.split('').forEach(function(k){
     var x=document.createElement('button');x.textContent=k==='C'?'×':k==='<'?'✓':k;
     x.onclick=function(){press(k)};keys.appendChild(x)});
-  function openPin(m){mode=m;buf='';dr();pin.style.display='flex'}
+  function pel(i){return document.getElementById(i)}
+  function openPin(m,msg){
+    mode=m;buf='';dr();var menu=m==='menu';
+    pel('pinT').textContent=menu?'PIN sozlamalari':m==='change'?'Yangi PIN':'PIN kiriting';
+    pel('pinS').textContent=msg||(menu?(PIN?'PIN yoqilgan':'PIN o‘rnatilmagan'):m==='change'?'4–8 raqam kiriting va ✓ bosing':'');
+    pel('pinMenu').style.display=menu?'flex':'none';keys.style.display=menu?'none':'grid';dots.style.display=menu?'none':'block';
+    pel('pinSet').textContent=PIN?'PIN’ni o‘zgartirish':'PIN o‘rnatish';
+    pel('pinDel').style.display=PIN?'block':'none';
+    pin.style.display='flex';
+  }
+  pel('pinSet').onclick=function(){openPin('change')};
+  pel('pinDel').onclick=function(){PIN='';ls('pin','');openPin('menu','PIN o‘chirildi ✓')};
+  pel('pinX').onclick=function(){if(mode==='change')openPin('menu');else pin.style.display='none'};
   function dr(){dots.textContent=buf.replace(/./g,'●')}
   function press(k){
     if(k==='C'){buf='';dr();return}
@@ -456,10 +475,9 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
     if(mode==='open'&&PIN&&buf===PIN)submit();
   }
   function submit(){
-    pin.style.display='none';
-    if(mode==='open'){if(PIN&&buf===PIN)enterChat()}
-    else if(buf.length>=4){PIN=buf;ls('pin',PIN)}
-    else if(!buf.length){PIN='';ls('pin','')}
+    if(mode==='open'){pin.style.display='none';if(PIN&&buf===PIN)enterChat()}
+    else if(buf.length>=4){PIN=buf;ls('pin',PIN);openPin('menu','PIN saqlandi ✓')}
+    else openPin('change','PIN kamida 4 raqam bo‘lsin');
     buf='';
   }
 
@@ -523,7 +541,8 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
           r.appendChild(b);list.appendChild(r);
         });
       }
-      var cl=convList();
+      var cl=convList(),seen={};cl.forEach(function(c){seen[c.o]=1});
+      Object.keys(myFollows).forEach(function(id){if(mutual(id)&&!seen[id])cl.push({o:id,last:{body:''}})});
       if(!cl.length&&!req.length)empty('Hali chat yo‘q. Qidiruv bo‘limida odam toping va Follow bosing.');
       cl.forEach(function(c){
         var r=mkRow(c.o,/^st:\d+:\d+$/.test(String(c.last.body))?'🙂 Stiker':String(c.last.body).slice(0,80));r.style.cursor='pointer';r.onclick=function(){openConv(c.o)};list.appendChild(r);
@@ -581,10 +600,8 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
     var f=await sb.from('chat_follows').select('followee').eq('follower',meId);
     myFollows={};(f.data||[]).forEach(function(x){myFollows[x.followee]=1});
     await loadFollowers();
-    var all=[],from=0,pg;
-    for(;;){pg=await sb.from('chat_messages').select('*').or('sender.eq.'+meId+',recipient.eq.'+meId).order('created_at',{ascending:false}).range(from,from+999);
-      var dd=pg.data||[];all=all.concat(dd);if(pg.error||dd.length<1000||from>=19000)break;from+=1000}
-    allMsgs=all.reverse();
+    var pg=await sb.from('chat_messages').select('*').or('sender.eq.'+meId+',recipient.eq.'+meId).order('created_at',{ascending:false}).limit(1000);
+    allMsgs=(pg.data||[]).reverse();hist={};
     await loadNames(allMsgs.map(other));
     if(chan)sb.removeChannel(chan);
     chan=sb.channel('msgs-'+meId).on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_messages'},function(pl){addMsg(pl.new)})
@@ -786,17 +803,45 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
     if(!actCh||!cur||!mutual(cur))return;if(a&&Date.now()-actSent<2000)return;actSent=a?Date.now():0;
     actCh.send({type:'broadcast',event:'act',payload:{u:meId,a:a}})}
   document.getElementById('t').addEventListener('input',function(){if(editId===null)sendAct(this.value?'type':'')});
-  var lim=200;
+  var lim=200,hist={};
+  function peerMsgs(id){return allMsgs.filter(function(m){return other(m)===id})}
+  function redraw(){
+    var h=box.scrollHeight,t=box.scrollTop;box.textContent='';rendered={};renderConv();box.scrollTop=box.scrollHeight-h+t}
+  // Bazadan shu suhbatning yana 200 ta eski xabarini oladi
+  function fetchOlder(id){
+    var st=hist[id]||(hist[id]={});if(st.busy||st.done)return Promise.resolve(false);st.busy=true;
+    var old=peerMsgs(id)[0];
+    var rq=sb.from('chat_messages').select('*').or('and(sender.eq.'+meId+',recipient.eq.'+id+'),and(sender.eq.'+id+',recipient.eq.'+meId+')');
+    if(old)rq=rq.lt('created_at',old.created_at);
+    return rq.order('created_at',{ascending:false}).limit(200).then(function(r){
+      st.busy=false;if(hist[id]!==st)return false;
+      if(r.error){note.textContent='Eski xabarlar yuklanmadi.';return false}
+      if(r.data.length<200)st.done=true;
+      var have={};allMsgs.forEach(function(m){have[m.id]=1});
+      allMsgs=r.data.filter(function(m){return !have[m.id]}).reverse().concat(allMsgs);
+      return r.data.length>0})}
+  var busyOld=false,py=null,ready200=false,pl=el('div','mut');pl.id='pull';box.parentNode.insertBefore(pl,box);
+  function older(){
+    var id=cur;if(!id||renderedFor!==id||busyOld)return;
+    var st=hist[id]||{},need=peerMsgs(id).length<lim+200&&!st.done;
+    if(!need&&peerMsgs(id).length<=lim){pl.textContent='Boshqa eski xabar yo‘q';setTimeout(function(){pl.textContent=''},1200);return}
+    busyOld=true;pl.textContent='Yuklanmoqda…';
+    (need?fetchOlder(id):Promise.resolve()).then(function(){
+      busyOld=false;pl.textContent='';if(cur===id&&peerMsgs(id).length>lim){lim+=200;redraw()}})}
+  box.addEventListener('touchstart',function(e){py=box.scrollTop<=0?e.touches[0].clientY:null;ready200=false},{passive:true});
+  box.addEventListener('touchmove',function(e){
+    if(py===null||busyOld)return;var d=e.touches[0].clientY-py;ready200=d>70&&box.scrollTop<=0;
+    pl.textContent=ready200?'Qo‘yib yuboring':d>10?'⬇ Eski xabarlar uchun torting':''},{passive:true});
+  function pullEnd(){if(py===null)return;py=null;if(ready200){ready200=false;older()}else if(!busyOld)pl.textContent=''}
+  box.addEventListener('touchend',pullEnd);box.addEventListener('touchcancel',function(){ready200=false;pullEnd()});
+  box.addEventListener('wheel',function(e){if(e.deltaY<0&&box.scrollTop<=0)older()},{passive:true});
   function renderConv(){
     if(renderedFor!==cur){box.textContent='';rendered={};renderedFor=cur;lim=200}
     var arr=allMsgs.filter(function(m){return other(m)===cur}),add=false;
     arr.slice(-lim).forEach(function(m){if(rendered[m.id])return;box.appendChild(rendered[m.id]=bubble(m));add=true});
-    var ob=document.getElementById('oldb');
-    if(arr.length>lim){if(!ob){ob=el('button','fb');ob.id='oldb';ob.type='button';ob.style.cssText='align-self:center;flex:none;margin:4px 0';ob.textContent='⬆ Oldingi xabarlar';
-      ob.onclick=function(){var h=box.scrollHeight;lim+=200;box.textContent='';rendered={};renderConv();box.scrollTop=box.scrollHeight-h};box.insertBefore(ob,box.firstChild)}}
-    else if(ob)ob.remove();
     if(add)box.scrollTop=box.scrollHeight;markRead()}
   function openConv(id){cur=id;renderedFor=null;scr('sConv');joinAct();loadNames([id],true).then(function(){if(cur===id)paintStatus()});syncRead();renderConv();convForm();paintStatus();
+    if(peerMsgs(id).length<200)fetchOlder(id).then(function(got){if(got&&cur===id){redraw();box.scrollTop=box.scrollHeight}});
     var p=P[id]||{};document.getElementById('cbio').textContent=p.bio||'';document.getElementById('cbar').style.background=p.theme||'transparent'}
   // ----- Media yuborish -----
   function sendMedia(blob,kind,mime,ext,dur,label){
@@ -929,9 +974,9 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
     var pn=document.getElementById('stp'),o=pn.classList.toggle('open');this.classList.toggle('on',o);
     if(o&&!stkBuilt){stkBuilt=true;var t=document.getElementById('stt');STK.forEach(function(P,p){var b=el('button');b.type='button';b.title=P.name;b.appendChild(stkMedia(p,0));b.onclick=function(){stkCur=p;stkShow()};t.appendChild(b)});stkShow()}
     box.scrollTop=box.scrollHeight};
-  function lock(){ping(true);chat.style.display='none';document.getElementById('lb').style.display='none';scr(null);stopData();note.textContent=''}
+  function lock(){ping(true);pin.style.display='none';chat.style.display='none';document.getElementById('lb').style.display='none';scr(null);stopData();note.textContent=''}
   document.getElementById('lock').onclick=lock;
-  document.getElementById('chg').onclick=function(){openPin('change')};
+  document.getElementById('chg').onclick=function(){openPin('menu')};
   document.addEventListener('visibilitychange',function(){if(document.hidden){if(!hold&&!rec&&!upl)lock()}else setTimeout(function(){hold=false},1500)});
 })();
 </script>
