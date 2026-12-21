@@ -89,7 +89,7 @@ nav .i{display:flex;flex-direction:column;align-items:center;gap:2px;width:60px}
 nav .i i{font-style:normal;font-size:24px;filter:grayscale(1);opacity:.6}
 nav .on{color:var(--pk)}nav .on i{filter:none;opacity:1}
 #mid{width:60px;height:60px;border-radius:50%;border:0;background:var(--pk);color:#fff;font-size:26px;margin-top:-22px;box-shadow:0 4px 12px rgba(255,61,133,.4)}
-#pin,#chat{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+#pin,#chat{box-sizing:border-box;position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
 #pin{align-items:center;justify-content:center;gap:16px}
 #dots{font-size:30px;letter-spacing:10px;height:36px}
 .keys{display:grid;grid-template-columns:repeat(3,72px);gap:12px}
@@ -600,6 +600,9 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
   function paintStatus(){var e=document.getElementById('cst');if(!cur){e.textContent='';return}e.textContent=(isOn(cur)?'🟢 ':'')+stText(cur);e.style.color=isOn(cur)?'#2dbf6c':''}
   function relIds(){return Object.keys(myFollowers).concat(Object.keys(myFollows),convList().map(function(c){return c.o}))}
   var vv=window.visualViewport;
+  // Klaviatura ochilib, xabarlar oynasi kichraysa, oxirgi xabar ko'rinib tursin
+  var atEnd=true;box.addEventListener('scroll',function(){atEnd=box.scrollHeight-box.scrollTop-box.clientHeight<80});
+  if(window.ResizeObserver)new ResizeObserver(function(){if(atEnd)box.scrollTop=box.scrollHeight}).observe(box);
   function fit(){
     var lt=document.activeElement===document.getElementById('t');
     // Chat balandligi = ekranning klaviaturadan bo'sh qolgan qismi (innerHeight'ga bog'liq emas)
