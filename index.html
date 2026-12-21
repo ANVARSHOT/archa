@@ -87,6 +87,7 @@ nav .i{cursor:pointer;-webkit-tap-highlight-color:transparent}
 #cav .av2{width:36px;height:36px;flex:0 0 36px;font-size:16px}
 .top.conv{justify-content:flex-start;gap:10px;padding-left:8px}
 .top.conv #tw{flex:1;min-width:0}
+.top.conv button{padding:8px 9px}
 #tw b,#tw small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #tw small{font-size:12px;line-height:15px;color:var(--mut)}
 .top:not(.conv) #cst,#cst:empty{display:none}
@@ -467,7 +468,7 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
   function el(t,c){var e=document.createElement(t);if(c)e.className=c;return e}
   function pname(id){return names[id]?String(names[id]):'Foydalanuvchi'}
   function scr(n){curScr=n;['sSetup','sMain','sConv','sProf'].forEach(function(i){document.getElementById(i).style.display=(i===n)?'flex':'none'});back.style.visibility=(n==='sConv'||n==='sProf')?'visible':'hidden';document.getElementById('prb').style.visibility=(n==='sMain'||n==='sConv')?'visible':'hidden';ct.textContent=n==='sConv'?hdr(cur):n==='sProf'?'Profil':'Chat';hdrAv(n);closeMenu();endEdit();closeKb();if(n!=='sConv')leaveAct()}
-  function hdrAv(n){var h=document.getElementById('cav');h.textContent='';ct.parentNode.classList.toggle('conv',n==='sConv');if(n==='sConv'&&cur){var a=el('div','av2');paintAv(a,cur);h.appendChild(a)}}
+  function hdrAv(n){var h=document.getElementById('cav');h.textContent='';document.querySelector('#chat .top').classList.toggle('conv',n==='sConv');if(n==='sConv'&&cur){var a=el('div','av2');paintAv(a,cur);h.appendChild(a)}}
   function hue(id){var h=0;for(var i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))%360;return 'hsl('+h+',55%,52%)'}
   function mkRow(id,subt){
     var r=el('div','pr'),a=el('div','av2');paintAv(a,id);a.classList.add(isOn(id)?'on':'off');
@@ -576,7 +577,7 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
     ready=false;note.textContent='Yuklanmoqda…';
     var me=await sb.from('chat_profiles').select('id,username,avatar_path,bio,theme,emoji,last_seen').eq('id',meId).maybeSingle();
     if(!me.data){note.textContent='Profil topilmadi. Qaytadan ro‘yxatdan o‘ting.';scr('sSetup');return}
-    setProf(me.data);applyTheme();
+    setProf(me.data);applyTheme();kbLoad();
     var f=await sb.from('chat_follows').select('followee').eq('follower',meId);
     myFollows={};(f.data||[]).forEach(function(x){myFollows[x.followee]=1});
     await loadFollowers();
@@ -646,10 +647,17 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
   var vv=window.visualViewport;
   // Ba'zi klaviaturalar o'lcham o'zgarganini bildirmaydi: shunda joyni o'zimiz ochamiz
   var baseH=window.innerHeight,guess=false,saw=false;
+  // Klaviatura balandligi: telefonda ham, Supabase'da ham saqlanadi (har bir ekran o'lchami alohida)
+  var kbDev=Math.min(screen.width,screen.height)+'x'+Math.max(screen.width,screen.height),kbVal=+ls('kbh')||0,kbT=null;
+  function kbGet(){return kbVal}
+  function kbPush(){if(sb&&meId)sb.from('chat_settings').upsert({user_id:meId,device:kbDev,kb_height:kbVal,updated_at:new Date().toISOString()}).then(function(r){if(r.error)note.textContent='Balandlik serverga saqlanmadi.'})}
+  function kbSet(v){kbVal=v;ls('kbh',String(v));clearTimeout(kbT);kbT=setTimeout(kbPush,600)}
+  function kbLoad(){sb.from('chat_settings').select('kb_height').eq('user_id',meId).eq('device',kbDev).maybeSingle().then(function(r){
+    if(r.error)return;if(r.data){kbVal=r.data.kb_height;ls('kbh',String(kbVal))}else if(kbVal)kbPush()})}
   function fit(){
     var ot=(vv&&vv.offsetTop)||0,kb=vv?Math.max(0,Math.round(window.innerHeight-vv.height-ot)):0,ae=document.activeElement,lt=!!ae&&(ae.id==='t'||ae.id==='kt');
     if(!lt)baseH=window.innerHeight;
-    var seen=kb>80||baseH-(vv?vv.height:window.innerHeight)>120,man=+ls('kbh')||0;
+    var seen=kb>80||baseH-(vv?vv.height:window.innerHeight)>120,man=kbGet();
     if(!lt)saw=false;
     else if(seen)saw=true;
     else if(saw){saw=false;document.activeElement.blur();lt=false} // klaviatura yopildi
@@ -666,13 +674,13 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
   document.querySelectorAll('#f button:not([type=button])').forEach(function(x){x.addEventListener('pointerdown',function(e){e.preventDefault()})});
   var kbp=document.getElementById('kbp'),kt=document.getElementById('kt');
   document.getElementById('kbx').onclick=function(){document.getElementById('t').blur();fit()};
-  function kbShow(){var m=+ls('kbh')||0;document.getElementById('kval').textContent=m?m+'%':'Avto'}
-  function kbStep(d){ls('kbh',String(Math.min(70,Math.max(20,(+ls('kbh')||42)+d))));kbShow();fit()}
+  function kbShow(){var m=kbGet();document.getElementById('kval').textContent=m?m+'%':'Avto'}
+  function kbStep(d){kbSet(Math.min(70,Math.max(20,(kbGet()||42)+d)));kbShow();fit()}
   function closeKb(){if(kbp.style.display!=='flex')return;kt.blur();kt.value='';kbp.style.display='none'}
   document.getElementById('kbopen').onclick=function(){kbp.style.display='flex';kbShow()};
   document.getElementById('kup').onclick=function(){kbStep(2)};
   document.getElementById('kdn').onclick=function(){kbStep(-2)};
-  document.getElementById('kauto').onclick=function(){ls('kbh','0');kbShow();fit()};
+  document.getElementById('kauto').onclick=function(){kbSet(0);kbShow();fit()};
   document.getElementById('kok').onclick=closeKb;
   // Tugma bosilganda klaviatura yopilib ketmasin
   ['kup','kdn','kauto'].forEach(function(i){document.getElementById(i).addEventListener('pointerdown',function(e){e.preventDefault()})});
