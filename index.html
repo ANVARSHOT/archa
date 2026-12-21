@@ -81,6 +81,9 @@ nav .i{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .fb.on{background:var(--pk);color:#fff}
 .top b{font-size:17px}
 #cav:empty{display:none}
+.av2{position:relative}
+.av2.on::after,.av2.off::after{content:'';position:absolute;right:-2px;bottom:-2px;width:13px;height:13px;border-radius:50%;border:2.5px solid var(--bg);background:#4a4a52}
+.av2.on::after{background:#3fd12b}
 #cav .av2{width:36px;height:36px;flex:0 0 36px;font-size:16px}
 .top.conv{justify-content:flex-start;gap:10px;padding-left:8px}
 .top.conv #tw{flex:1;min-width:0}
@@ -467,8 +470,8 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
   function hdrAv(n){var h=document.getElementById('cav');h.textContent='';ct.parentNode.classList.toggle('conv',n==='sConv');if(n==='sConv'&&cur){var a=el('div','av2');paintAv(a,cur);h.appendChild(a)}}
   function hue(id){var h=0;for(var i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))%360;return 'hsl('+h+',55%,52%)'}
   function mkRow(id,subt){
-    var r=el('div','pr'),a=el('div','av2');paintAv(a,id);
-    var t=el('div','pn'),n=el('b'),s=el('div','mut');n.textContent=hdr(id)+(isOn(id)?' 🟢':'');s.textContent=subt||'';
+    var r=el('div','pr'),a=el('div','av2');paintAv(a,id);a.classList.add(isOn(id)?'on':'off');
+    var t=el('div','pn'),n=el('b'),s=el('div','mut');n.textContent=hdr(id);s.textContent=subt||'';
     t.appendChild(n);t.appendChild(s);r.appendChild(a);r.appendChild(t);return r;
   }
   function empty(t){var d=el('div','mut');d.style.cssText='text-align:center;padding:28px 12px';d.textContent=t;list.appendChild(d)}
@@ -587,7 +590,7 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
       .on('postgres_changes',{event:'UPDATE',schema:'public',table:'chat_messages'},function(pl){updMsg(pl.new)})
       .on('postgres_changes',{event:'DELETE',schema:'public',table:'chat_messages'},function(pl){delMsg(pl.old.id)}).subscribe();
     ready=true;note.textContent='';scr('sMain');renderList();doSearch();
-    clearInterval(pollT);clearInterval(pingT);ping();pingT=setInterval(ping,30000);pollT=setInterval(function(){if(document.hidden)return;loadFollowers();loadNames(relIds(),true).then(function(){refresh();paintStatus()})},15000);
+    clearInterval(pollT);clearInterval(pingT);ping();pingT=setInterval(ping,30000);pollT=setInterval(function(){if(document.hidden)return;loadFollowers();syncRead();loadNames(relIds(),true).then(function(){refresh();paintStatus()})},15000);
   }
   function stopData(){
     clearInterval(pollT);pollT=null;clearInterval(pingT);myFollowers={};
@@ -638,21 +641,22 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
   function ping(f){if(sb&&meId&&(f===true||!document.hidden))sb.from('chat_profiles').update({last_seen:new Date().toISOString()}).eq('id',meId).then(function(){})}
   function isOn(id){var p=P[id];return !!(p&&p.seen&&Date.now()-p.seen<75000)}
   function stText(id){var p=P[id];if(!p||!p.seen)return '';var d=Date.now()-p.seen;if(d<75000)return 'Hozir onlayn';var m=Math.floor(d/60000);if(m<60)return m+' daqiqa oldin onlayn edi';var h=Math.floor(m/60);if(h<24)return h+' soat oldin onlayn edi';var k=Math.floor(h/24);return k===1?'Kecha onlayn edi':k+' kun oldin onlayn edi'}
-  function paintStatus(){var e=document.getElementById('cst');if(!cur){e.textContent='';return}if(act){e.textContent=act==='rec'?'🎤 ovozli xabar yubormoqda…':'yozmoqda…';e.style.color='var(--pk)';return}e.textContent=(isOn(cur)?'🟢 ':'')+stText(cur);e.style.color=isOn(cur)?'#2dbf6c':''}
+  function paintStatus(){var e=document.getElementById('cst');if(!cur){e.textContent='';return}var av=document.querySelector('#cav .av2');if(av){av.classList.toggle('on',isOn(cur));av.classList.toggle('off',!isOn(cur))}if(act){e.textContent=act==='rec'?'🎤 ovozli xabar yubormoqda…':'yozmoqda…';e.style.color='var(--pk)';return}e.textContent=stText(cur);e.style.color=isOn(cur)?'#2dbf6c':''}
   function relIds(){return Object.keys(myFollowers).concat(Object.keys(myFollows),convList().map(function(c){return c.o}))}
   var vv=window.visualViewport;
   // Ba'zi klaviaturalar o'lcham o'zgarganini bildirmaydi: shunda joyni o'zimiz ochamiz
-  var baseH=window.innerHeight,guess=false;
+  var baseH=window.innerHeight,guess=false,saw=false;
   function fit(){
     var ot=(vv&&vv.offsetTop)||0,kb=vv?Math.max(0,Math.round(window.innerHeight-vv.height-ot)):0,ae=document.activeElement,lt=!!ae&&(ae.id==='t'||ae.id==='kt');
     if(!lt)baseH=window.innerHeight;
     var seen=kb>80||baseH-(vv?vv.height:window.innerHeight)>120,man=+ls('kbh')||0;
-    if(lt&&seen)ls('kbr','1'); // bu telefon klaviaturani o'zi bildiradi
-    var reports=ls('kbr')==='1';
-    if(!man&&!seen&&!reports&&ae&&ae.id==='kt')man=42; // sozlash oynasi klaviatura ustida ko'rinib tursin
-    guess=lt&&!seen&&!reports&&man>0;
-    // Balandlik faqat foydalanuvchi tanlagan bo'lsa qo'llanadi; klaviatura yopilgani ma'lum bo'lsa qaytadi
-    if(lt&&man&&(seen||!reports))kb=Math.max(0,Math.round(baseH*man/100-(baseH-window.innerHeight)-ot));
+    if(!lt)saw=false;
+    else if(seen)saw=true;
+    else if(saw){saw=false;document.activeElement.blur();lt=false} // klaviatura yopildi
+    if(!man&&!seen&&ae&&ae.id==='kt')man=42; // sozlash oynasi ko'rinib tursin
+    // Qo'lda tanlangan balandlik har doim ishlaydi
+    guess=lt&&!seen&&man>0;
+    if(lt&&man)kb=Math.max(0,Math.round(baseH*man/100-(baseH-window.innerHeight)-ot));
     document.getElementById('kbx').style.display=guess?'':'none';
     window.scrollTo(0,0);chat.style.height='';chat.style.top=ot+'px';chat.style.bottom=kb+'px';
     if(curScr==='sConv'&&lt)box.scrollTop=box.scrollHeight}
@@ -677,7 +681,7 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
   window.addEventListener('resize',fit);window.addEventListener('orientationchange',fitSoon);
   document.addEventListener('focusin',function(e){if(e.target&&e.target.id==='t'){fitSoon();setTimeout(function(){e.target.scrollIntoView&&box&&(box.scrollTop=box.scrollHeight)},400)}});
   document.addEventListener('focusout',function(){setTimeout(fitSoon,50)});
-  function setProf(p){if(!p||!p.id)return;names[p.id]=p.username;P[p.id]={avatar_path:p.avatar_path||null,bio:p.bio||'',theme:p.theme||'#ff3d85',emoji:p.emoji||'',seen:p.last_seen?new Date(p.last_seen).getTime():null}}
+  function setProf(p){if(!p||!p.id)return;names[p.id]=p.username;P[p.id]={avatar_path:p.avatar_path||null,bio:p.bio||'',theme:p.theme||'#ff3d85',emoji:p.emoji||'',seen:p.last_seen?new Date(p.last_seen).getTime():(p.last_seen===undefined&&P[p.id]?P[p.id].seen:null)}}
   function hdr(id){return(P[id]&&P[id].emoji?P[id].emoji+' ':'')+pname(id)}
   function lum(h){return(.299*parseInt(h.substr(1,2),16)+.587*parseInt(h.substr(3,2),16)+.114*parseInt(h.substr(5,2),16))/255}
   function applyTheme(){var t=(P[meId]&&P[meId].theme)||'#ff3d85';chat.style.setProperty('--mine',t);chat.style.setProperty('--minefg',lum(t)>.62?'#1c1b1f':'#fff')}
@@ -721,6 +725,11 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
     allMsgs=allMsgs.filter(function(m){return m.id!==id});
     if(rendered[id]){rendered[id].remove();delete rendered[id]}
     if(editId===id)endEdit();if(menuId===id)closeMenu();refresh()}
+  // Realtime xabari yetib kelmasa ham ✓✓ yangilanadi
+  function syncRead(){
+    var ids=allMsgs.filter(function(m){return m.sender===meId&&m.recipient===cur&&!m.read_at}).slice(-100).map(function(m){return m.id});
+    if(!cur||!ids.length)return;
+    sb.from('chat_messages').select('*').in('id',ids).not('read_at','is',null).then(function(r){(r.data||[]).forEach(updMsg)})}
   function markRead(){
     if(!cur||curScr!=='sConv'||document.hidden)return;
     var u=allMsgs.filter(function(m){return m.sender===cur&&!m.read_at});if(!u.length)return;
@@ -779,7 +788,7 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
       ob.onclick=function(){var h=box.scrollHeight;lim+=200;box.textContent='';rendered={};renderConv();box.scrollTop=box.scrollHeight-h};box.insertBefore(ob,box.firstChild)}}
     else if(ob)ob.remove();
     if(add)box.scrollTop=box.scrollHeight;markRead()}
-  function openConv(id){cur=id;renderedFor=null;scr('sConv');joinAct();renderConv();convForm();paintStatus();
+  function openConv(id){cur=id;renderedFor=null;scr('sConv');joinAct();loadNames([id],true).then(function(){if(cur===id)paintStatus()});syncRead();renderConv();convForm();paintStatus();
     var p=P[id]||{};document.getElementById('cbio').textContent=p.bio||'';document.getElementById('cbar').style.background=p.theme||'transparent'}
   // ----- Media yuborish -----
   function sendMedia(blob,kind,mime,ext,dur,label){
@@ -812,7 +821,12 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
   var fmed=document.getElementById('fmed'),fav=document.getElementById('fav');
   function pick(inp){hold=true;inp.value='';inp.click()}
   fmed.onchange=function(){hold=false;handleFile(fmed.files[0])};fmed.oncancel=function(){hold=false};fav.oncancel=function(){hold=false};
-  document.getElementById('bAtt').onclick=function(){if(mutual(cur))pick(fmed)};
+  // Rasm va video alohida so'ralsa, telefonlar galereyani taklif qiladi
+  document.getElementById('bAtt').onclick=function(){
+    if(!mutual(cur))return;closeMenu();
+    var m=el('div');m.id='mm';
+    [['🖼 Rasm','image/*'],['🎬 Video','video/*']].forEach(function(o){var k=el('button');k.type='button';k.textContent=o[0];k.onclick=function(){closeMenu();fmed.accept=o[1];pick(fmed)};m.appendChild(k)});
+    chat.appendChild(m);var r=this.getBoundingClientRect();m.style.left='10px';m.style.top=(r.top-m.offsetHeight-12)+'px'};
   document.getElementById('lb').onclick=function(){this.style.display='none'};
   // ----- Ovozli xabar -----
   function recUI(on){document.getElementById('f').style.display=on?'none':(mutual(cur)?'flex':'none');document.getElementById('recbar').style.display=on?'flex':'none'}
