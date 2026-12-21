@@ -162,6 +162,7 @@ textarea.inp{resize:none;font-family:inherit}
 #spv .c button{border:0;background:var(--pk);color:#fff;border-radius:20px;padding:10px 22px;font-size:15px}
 #bStk{padding:0 4px;display:flex;align-items:center}#bStk img{width:30px;height:auto;display:block;transition:transform .12s}#bStk.on img{transform:scale(1.15)}
 #msgs{overscroll-behavior:contain}#pull{text-align:center;font-size:13px}#pull:not(:empty){padding:6px}
+#nk{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;justify-content:center;align-items:flex-start;padding-top:calc(env(safe-area-inset-top,0px) + 60px);z-index:8}#nk .c{background:var(--bg);color:var(--fg);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px;width:min(320px,86vw)}#nk .c button{padding:12px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head>
@@ -188,6 +189,8 @@ textarea.inp{resize:none;font-family:inherit}
 <div id="pin"><b id="pinT"></b><div id="pinS"></div><div id="dots"></div><div class="keys" id="keys"></div>
   <div id="pinMenu"><button type="button" id="pinSet"></button><button type="button" id="pinDel">PIN’ni o‘chirish</button></div>
   <button type="button" id="pinX">Orqaga</button></div>
+<div id="nk"><div class="c"><b id="nkh"></b><input id="nki" class="inp" maxlength="30" autocomplete="off"><div class="mut">Bu ism faqat sizga ko‘rinadi.</div><div id="nke" class="mut"></div>
+  <button type="button" class="fb on" id="nkok">Saqlash</button><button type="button" class="fb" id="nkdel">Asl ismni qaytarish</button><button type="button" class="fb" id="nkno">Bekor qilish</button></div></div>
 <div id="chat">
   <div class="top"><button id="back" style="visibility:hidden">‹</button><span id="cav"></span><div id="tw"><b id="ct">Chat</b><small id="cst"></small></div><span><button id="prb" style="visibility:hidden">👤</button> <button id="chg">PIN</button> <button id="lock">Yopish</button></span></div>
   <div id="note"></div>
@@ -213,12 +216,18 @@ textarea.inp{resize:none;font-family:inherit}
   <div id="sProf" class="scr" style="padding:16px;gap:12px;overflow:auto">
     <div style="text-align:center"><div id="pav" class="av2" style="width:96px;height:96px;flex:none;margin:0 auto 8px;font-size:40px;cursor:pointer;border:4px solid var(--pk)"></div>
       <button id="pchg" class="fb">Rasm tanlash</button> <button id="pdel" class="fb">O‘chirish</button></div>
+    <div class="mut">Ismingiz (login o‘zgarmaydi)</div><input id="pname" class="inp" maxlength="30" autocomplete="off">
     <div class="mut">Belgi (emoji)</div><input id="pemo" class="inp" placeholder="😎">
     <div class="mut">Bio (120 belgigacha)</div><textarea id="pbio" class="inp" rows="3" maxlength="120"></textarea>
     <div class="mut">Rang</div><div id="psw" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"></div>
     <div id="ppre" class="m me" style="align-self:flex-start"></div>
     <button id="kbopen" type="button" class="fb" style="padding:12px;flex:none">⌨️ Klaviatura balandligini sozlash</button>
     <button id="psave" class="fb on" style="padding:12px">Saqlash</button>
+  </div>
+  <div id="sPeer" class="scr" style="padding:24px 16px;gap:10px;overflow:auto;align-items:center;text-align:center">
+    <div id="prav" class="av2" style="width:96px;height:96px;flex:none;font-size:40px"></div>
+    <b id="prnm" style="font-size:20px"></b><div id="prun" class="mut"></div><div id="prst" class="mut"></div><div id="prbio" style="white-space:pre-wrap"></div>
+    <button type="button" id="prn" class="fb on" style="padding:12px 18px;flex:none">✏️ Ismni o‘zgartirish</button>
   </div>
   <div id="sConv" class="scr">
     <div id="cbar" style="height:3px"></div><div id="cbio" class="mut" style="text-align:center;padding:2px 12px"></div>
@@ -485,7 +494,7 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
   var pingT=null,sb=null,meId=null,P={},urlC={},rendered={},renderedFor=null,rec=null,hold=false,upl=0,pd=null,curScr=null,names={},myFollows={},myFollowers={},pollT=null,allMsgs=[],searchRes=[],chan=null,tab='chats',q='',cur=null,ready=false,qt=null;
   function el(t,c){var e=document.createElement(t);if(c)e.className=c;return e}
   function pname(id){return names[id]?String(names[id]):'Foydalanuvchi'}
-  function scr(n){curScr=n;['sSetup','sMain','sConv','sProf'].forEach(function(i){document.getElementById(i).style.display=(i===n)?'flex':'none'});back.style.visibility=(n==='sConv'||n==='sProf')?'visible':'hidden';document.getElementById('prb').style.visibility=(n==='sMain'||n==='sConv')?'visible':'hidden';ct.textContent=n==='sConv'?hdr(cur):n==='sProf'?'Profil':'Chat';hdrAv(n);closeMenu();endEdit();closeKb();if(n!=='sConv')leaveAct()}
+  function scr(n){curScr=n;document.getElementById('nk').style.display='none';['sSetup','sMain','sConv','sProf','sPeer'].forEach(function(i){document.getElementById(i).style.display=(i===n)?'flex':'none'});back.style.visibility=(n==='sConv'||n==='sProf'||n==='sPeer')?'visible':'hidden';document.getElementById('prb').style.visibility=n==='sMain'?'visible':'hidden';ct.textContent=n==='sConv'?hdr(cur):(n==='sProf'||n==='sPeer')?'Profil':'Chat';hdrAv(n);closeMenu();endEdit();closeKb();if(n!=='sConv')leaveAct()}
   function hdrAv(n){var h=document.getElementById('cav');h.textContent='';document.querySelector('#chat .top').classList.toggle('conv',n==='sConv');if(n==='sConv'&&cur){var a=el('div','av2');paintAv(a,cur);h.appendChild(a)}}
   function hue(id){var h=0;for(var i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))%360;return 'hsl('+h+',55%,52%)'}
   function mkRow(id,subt){
@@ -569,7 +578,7 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
     var t=q.replace(/[^a-z0-9_]/g,'');
     if(t.length<3){searchRes=[];refresh();return}
     var qq=sb.from('chat_profiles').select('id,username').neq('id',meId).order('created_at',{ascending:false}).limit(30);
-    sb.rpc('find_chat_user',{p_username:t}).then(function(r){searchRes=r.data||[];searchRes.forEach(setProf);refresh()});
+    sb.rpc('find_chat_user',{p_username:t}).then(function(r){searchRes=r.data||[];searchRes.forEach(setProf);refresh();loadNames(searchRes.map(function(x){return x.id}),true).then(refresh)});
   }
   document.querySelectorAll('.seg button').forEach(function(b){b.onclick=function(){
     tab=b.getAttribute('data-t');document.querySelectorAll('.seg button').forEach(function(x){x.classList.toggle('on',x===b)});renderList();loadFollowers();if(tab==='find')doSearch()}});
@@ -584,7 +593,7 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
   function loadNames(ids,force){
     ids=ids.filter(function(x,i){return x&&(force||!names[x])&&ids.indexOf(x)===i});
     if(!ids.length)return Promise.resolve();
-    return sb.from('chat_profiles').select('id,username,avatar_path,bio,theme,emoji,last_seen').in('id',ids).then(function(r){(r.data||[]).forEach(setProf)});
+    return sb.from('chat_profiles').select('id,username,display_name,avatar_path,bio,theme,emoji,last_seen').in('id',ids).then(function(r){(r.data||[]).forEach(setProf)});
   }
   function addMsg(x){
     if(!x||(x.sender!==meId&&x.recipient!==meId))return;
@@ -594,11 +603,12 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
   }
   async function startData(){
     ready=false;note.textContent='Yuklanmoqda…';
-    var me=await sb.from('chat_profiles').select('id,username,avatar_path,bio,theme,emoji,last_seen').eq('id',meId).maybeSingle();
+    var me=await sb.from('chat_profiles').select('id,username,display_name,avatar_path,bio,theme,emoji,last_seen').eq('id',meId).maybeSingle();
     if(!me.data){note.textContent='Profil topilmadi. Qaytadan ro‘yxatdan o‘ting.';scr('sSetup');return}
     setProf(me.data);applyTheme();kbLoad();
     var f=await sb.from('chat_follows').select('followee').eq('follower',meId);
     myFollows={};(f.data||[]).forEach(function(x){myFollows[x.followee]=1});
+    await loadNicks();
     await loadFollowers();
     var pg=await sb.from('chat_messages').select('*').or('sender.eq.'+meId+',recipient.eq.'+meId).order('created_at',{ascending:false}).limit(1000);
     allMsgs=(pg.data||[]).reverse();hist={};
@@ -613,7 +623,7 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
   function stopData(){
     clearInterval(pollT);pollT=null;clearInterval(pingT);myFollowers={};
     if(chan&&sb){sb.removeChannel(chan)}chan=null;
-    names={};P={};urlC={};rendered={};renderedFor=null;pd=null;cancelRec();myFollows={};allMsgs=[];searchRes=[];cur=null;ready=false;list.textContent='';box.textContent='';
+    names={};nicks={};P={};urlC={};rendered={};renderedFor=null;pd=null;cancelRec();myFollows={};allMsgs=[];searchRes=[];cur=null;ready=false;list.textContent='';box.textContent='';
   }
   function enterChat(){
     chat.style.display='flex';scr(null);
@@ -706,8 +716,25 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
   window.addEventListener('resize',fit);window.addEventListener('orientationchange',fitSoon);
   document.addEventListener('focusin',function(e){if(e.target&&e.target.id==='t'){fitSoon();setTimeout(function(){e.target.scrollIntoView&&box&&(box.scrollTop=box.scrollHeight)},400)}});
   document.addEventListener('focusout',function(){setTimeout(fitSoon,50)});
-  function setProf(p){if(!p||!p.id)return;names[p.id]=p.username;P[p.id]={avatar_path:p.avatar_path||null,bio:p.bio||'',theme:p.theme||'#ff3d85',emoji:p.emoji||'',seen:p.last_seen?new Date(p.last_seen).getTime():(p.last_seen===undefined&&P[p.id]?P[p.id].seen:null)}}
-  function hdr(id){return(P[id]&&P[id].emoji?P[id].emoji+' ':'')+pname(id)}
+  function setProf(p){if(!p||!p.id)return;var dn=p.display_name===undefined?(P[p.id]?P[p.id].dn:null):p.display_name;names[p.id]=dn||p.username;P[p.id]={dn:dn,login:p.username,avatar_path:p.avatar_path||null,bio:p.bio||'',theme:p.theme||'#ff3d85',emoji:p.emoji||'',seen:p.last_seen?new Date(p.last_seen).getTime():(p.last_seen===undefined&&P[p.id]?P[p.id].seen:null)}}
+  function hdr(id){return(P[id]&&P[id].emoji?P[id].emoji+' ':'')+(nicks[id]||pname(id))}
+  var nicks={},nickId=null;
+  function nel(i){return document.getElementById(i)}
+  function loadNicks(){return sb.from('chat_nicknames').select('peer,name').then(function(r){nicks={};(r.data||[]).forEach(function(x){nicks[x.peer]=x.name})})}
+  function openNick(){
+    if(!cur)return;nickId=cur;nel('nki').value=nicks[cur]||'';nel('nki').placeholder=pname(cur);
+    nel('nkh').textContent='@'+((P[cur]||{}).login||pname(cur))+' uchun ism';nel('nke').textContent='';nel('nk').style.display='flex'}
+  function closeNick(){nel('nk').style.display='none'}
+  function saveNick(v){
+    var id=nickId;if(!id||!sb||!meId)return;v=v.trim().slice(0,30);
+    var rq=v?sb.from('chat_nicknames').upsert({owner:meId,peer:id,name:v},{onConflict:'owner,peer'}):sb.from('chat_nicknames').delete().eq('owner',meId).eq('peer',id);
+    rq.then(function(r){
+      if(r.error){nel('nke').textContent='Saqlanmadi. Qayta urinib ko‘ring.';return}
+      if(v)nicks[id]=v;else delete nicks[id];closeNick();if(cur===id&&curScr==='sConv')ct.textContent=hdr(id);if(cur===id&&curScr==='sPeer')drawPeer();refresh()})}
+  nel('prn').onclick=openNick;
+  nel('nkok').onclick=function(){saveNick(nel('nki').value)};
+  nel('nkdel').onclick=function(){saveNick('')};
+  nel('nkno').onclick=closeNick;
   function lum(h){return(.299*parseInt(h.substr(1,2),16)+.587*parseInt(h.substr(3,2),16)+.114*parseInt(h.substr(5,2),16))/255}
   function applyTheme(){var t=(P[meId]&&P[meId].theme)||'#ff3d85';chat.style.setProperty('--mine',t);chat.style.setProperty('--minefg',lum(t)>.62?'#1c1b1f':'#fff')}
   function signed(bk,path){var k=bk+'/'+path,c=urlC[k];if(c&&Date.now()-c.t<3000000)return c.p;
@@ -915,6 +942,7 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
     var ci=el('input');ci.type='color';ci.value=th;ci.oninput=function(){pd.theme=ci.value;pav.style.background=ci.value;pr.style.background=ci.value;pr.style.color=lum(ci.value)>.62?'#1c1b1f':'#fff'};ci.onchange=drawProf;sw.appendChild(ci)}
   document.getElementById('prb').onclick=function(){
     cancelRec();var p=P[meId]||{};pd={bio:p.bio||'',theme:p.theme||'#ff3d85',emoji:p.emoji||'',file:null,prev:null,del:false};
+    nel('pname').value=p.dn||'';nel('pname').placeholder=p.login||'';
     pemo.value=pd.emoji;pbio.value=pd.bio;scr('sProf');note.textContent='';drawProf()};
   pemo.oninput=function(){pd.emoji=Array.from(pemo.value.trim()).slice(0,6).join('');drawProf()};
   pbio.oninput=function(){pd.bio=pbio.value.slice(0,120);drawProf()};
@@ -923,19 +951,28 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
     shrink(f,256,.85,true).then(function(b){if(pd.prev)URL.revokeObjectURL(pd.prev);pd.file=b;pd.prev=URL.createObjectURL(b);pd.del=false;drawProf()},function(){note.textContent='Rasmni o‘qib bo‘lmadi.'})};
   document.getElementById('pdel').onclick=function(){pd.file=null;pd.prev=null;pd.del=true;drawProf()};
   document.getElementById('psave').onclick=async function(){
-    var btn=this,old=(P[meId]||{}).avatar_path||null,up={bio:pd.bio.trim(),theme:pd.theme.toLowerCase(),emoji:pd.emoji};
+    var btn=this,old=(P[meId]||{}).avatar_path||null,up={display_name:nel('pname').value.trim()||null,bio:pd.bio.trim(),theme:pd.theme.toLowerCase(),emoji:pd.emoji};
     if(!/^#[0-9a-f]{6}$/.test(up.theme)){note.textContent='Rang noto‘g‘ri.';return}
     btn.disabled=true;note.textContent='Saqlanmoqda…';
     try{
       if(pd.file){var np=meId+'/'+uuid()+'.jpg',u=await sb.storage.from('chat-avatars').upload(np,pd.file,{contentType:'image/jpeg',upsert:false});if(u.error)throw u.error;up.avatar_path=np}
       else if(pd.del)up.avatar_path=null;
-      var r=await sb.from('chat_profiles').update(up).eq('id',meId).select('id,username,avatar_path,bio,theme,emoji,last_seen').single();
+      var r=await sb.from('chat_profiles').update(up).eq('id',meId).select('id,username,display_name,avatar_path,bio,theme,emoji,last_seen').single();
       if(r.error)throw r.error;
       if(old&&old!==r.data.avatar_path)sb.storage.from('chat-avatars').remove([old]);
       setProf(r.data);applyTheme();pd=null;note.textContent='Saqlandi ✓';scr('sMain');renderList();
     }catch(e){note.textContent='Saqlanmadi: '+((e&&e.message)||'xatolik')}
     btn.disabled=false};
-  back.onclick=function(){cancelRec();if(curScr==='sProf')pd=null;else cur=null;note.textContent='';scr('sMain');renderList()};
+  function drawPeer(){
+    if(!cur)return;var p=P[cur]||{},a=nel('prav');a.style.background='';a.style.backgroundImage='';a.style.boxShadow='';paintAv(a,cur);
+    nel('prnm').textContent=hdr(cur);nel('prun').textContent='@'+(p.login||pname(cur));nel('prst').textContent=stText(cur);nel('prbio').textContent=p.bio||''}
+  function openPeer(){
+    if(!cur||curScr!=='sConv')return;var id=cur;cancelRec();scr('sPeer');note.textContent='';drawPeer();
+    loadNames([id],true).then(function(){if(cur===id&&curScr==='sPeer')drawPeer()})}
+  nel('cav').onclick=openPeer;
+  back.onclick=function(){
+    if(curScr==='sPeer'){scr('sConv');joinAct();renderConv();convForm();paintStatus();box.scrollTop=box.scrollHeight;return}
+    cancelRec();if(curScr==='sProf')pd=null;else cur=null;note.textContent='';scr('sMain');renderList()};
   document.getElementById('f').onsubmit=function(e){
     e.preventDefault();
     var i=document.getElementById('t'),v=i.value.trim();if(!v||!cur||!sb)return;
