@@ -81,15 +81,13 @@ nav .i{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .fb.on{background:var(--pk);color:#fff}
 .top b{font-size:17px}
 #back{font-size:22px;padding:4px 12px}
-#cav:empty{display:none}#cav .av2{width:36px;height:36px;flex:0 0 36px;font-size:16px;margin:0 4px}
-#ct{flex:1;min-width:0;margin:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hint{color:var(--mut);font-size:13px}
 nav{display:flex;align-items:center;justify-content:space-around;border-top:1px solid var(--card);padding:6px 0 8px;color:var(--mut);font-size:13px}
 nav .i{display:flex;flex-direction:column;align-items:center;gap:2px;width:60px}
 nav .i i{font-style:normal;font-size:24px;filter:grayscale(1);opacity:.6}
 nav .on{color:var(--pk)}nav .on i{filter:none;opacity:1}
 #mid{width:60px;height:60px;border-radius:50%;border:0;background:var(--pk);color:#fff;font-size:26px;margin-top:-22px;box-shadow:0 4px 12px rgba(255,61,133,.4)}
-#pin,#chat{box-sizing:border-box;position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+#pin,#chat{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
 #pin{align-items:center;justify-content:center;gap:16px}
 #dots{font-size:30px;letter-spacing:10px;height:36px}
 .keys{display:grid;grid-template-columns:repeat(3,72px);gap:12px}
@@ -161,7 +159,7 @@ textarea.inp{resize:none;font-family:inherit}
 
 <div id="pin"><div id="dots"></div><div class="keys" id="keys"></div></div>
 <div id="chat">
-  <div class="top"><button id="back" style="visibility:hidden">‹</button><span id="cav"></span><b id="ct">Chat</b><span><button id="prb" style="visibility:hidden">👤</button> <button id="chg">PIN</button> <button id="lock">Yopish</button></span></div>
+  <div class="top"><button id="back" style="visibility:hidden">‹</button><b id="ct">Chat</b><span><button id="prb" style="visibility:hidden">👤</button> <button id="chg">PIN</button> <button id="lock">Yopish</button></span></div>
   <div id="note"></div>
   <div id="sSetup" class="scr" style="padding:24px;gap:12px;justify-content:center">
     <b style="font-size:20px">Akkaunt</b>
@@ -425,7 +423,7 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
   var pingT=null,sb=null,meId=null,P={},urlC={},rendered={},renderedFor=null,rec=null,hold=false,upl=0,pd=null,curScr=null,names={},myFollows={},myFollowers={},pollT=null,allMsgs=[],searchRes=[],chan=null,tab='chats',q='',cur=null,ready=false,qt=null;
   function el(t,c){var e=document.createElement(t);if(c)e.className=c;return e}
   function pname(id){return names[id]?String(names[id]):'Foydalanuvchi'}
-  function scr(n){curScr=n;['sSetup','sMain','sConv','sProf'].forEach(function(i){document.getElementById(i).style.display=(i===n)?'flex':'none'});back.style.visibility=(n==='sConv'||n==='sProf')?'visible':'hidden';document.getElementById('prb').style.visibility=(n==='sMain'||n==='sConv')?'visible':'hidden';ct.textContent=n==='sConv'?hdr(cur):n==='sProf'?'Profil':'Chat';var cv=document.getElementById('cav');cv.textContent='';if(n==='sConv'){var a=el('div','av2');paintAv(a,cur);cv.appendChild(a)}}
+  function scr(n){curScr=n;['sSetup','sMain','sConv','sProf'].forEach(function(i){document.getElementById(i).style.display=(i===n)?'flex':'none'});back.style.visibility=(n==='sConv'||n==='sProf')?'visible':'hidden';document.getElementById('prb').style.visibility=(n==='sMain'||n==='sConv')?'visible':'hidden';ct.textContent=n==='sConv'?hdr(cur):n==='sProf'?'Profil':'Chat'}
   function hue(id){var h=0;for(var i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))%360;return 'hsl('+h+',55%,52%)'}
   function mkRow(id,subt){
     var r=el('div','pr'),a=el('div','av2');paintAv(a,id);
@@ -600,15 +598,9 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
   function paintStatus(){var e=document.getElementById('cst');if(!cur){e.textContent='';return}e.textContent=(isOn(cur)?'🟢 ':'')+stText(cur);e.style.color=isOn(cur)?'#2dbf6c':''}
   function relIds(){return Object.keys(myFollowers).concat(Object.keys(myFollows),convList().map(function(c){return c.o}))}
   var vv=window.visualViewport;
-  // Klaviatura ochilib, xabarlar oynasi kichraysa, oxirgi xabar ko'rinib tursin
-  var atEnd=true;box.addEventListener('scroll',function(){atEnd=box.scrollHeight-box.scrollTop-box.clientHeight<80});
-  if(window.ResizeObserver)new ResizeObserver(function(){if(atEnd)box.scrollTop=box.scrollHeight}).observe(box);
   function fit(){
-    var lt=document.activeElement===document.getElementById('t');
-    // Chat balandligi = ekranning klaviaturadan bo'sh qolgan qismi (innerHeight'ga bog'liq emas)
-    window.scrollTo(0,0);
-    if(vv&&vv.scale<1.01){chat.style.top=vv.offsetTop+'px';chat.style.height=vv.height+'px';chat.style.bottom='auto'}
-    else{chat.style.top='';chat.style.height='';chat.style.bottom=''}
+    var ot=(vv&&vv.offsetTop)||0,kb=vv?Math.max(0,Math.round(window.innerHeight-vv.height-ot)):0,lt=document.activeElement===document.getElementById('t');
+    window.scrollTo(0,0);chat.style.height='';chat.style.top=ot+'px';chat.style.bottom=kb+'px';
     if(curScr==='sConv'&&lt)box.scrollTop=box.scrollHeight}
   function fitSoon(){fit();setTimeout(fit,120);setTimeout(fit,350);setTimeout(fit,700)}
   if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}
