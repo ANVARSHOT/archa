@@ -925,6 +925,7 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
     if(outChan)try{sb.removeChannel(outChan)}catch(e){}
     outChan=sb.channel('ring-'+toId);outChan._to=toId;
     outChan.subscribe(function(st){if(st==='SUBSCRIBED')outChan.send({type:'broadcast',event:'sig',payload:payload})})}
+  var CALL_AUD={echoCancellation:{ideal:true},noiseSuppression:{ideal:true},autoGainControl:{ideal:true},channelCount:{ideal:1}};
   function newPc(){
     var p=new RTCPeerConnection(iceServers());
     p.onicecandidate=function(e){if(e.candidate&&callPeer)sendSig(callPeer,{t:'ice',callId:callId,cand:e.candidate})};
@@ -938,9 +939,9 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
     if(isVideo)showVideoUi();
     var myCid=callId;clearTimeout(ringT);
     ringT=setTimeout(function(){if(isCaller&&!callOn&&callId===myCid){callOutcome='miss';sendSig(peerId,{t:'bye',callId:myCid});endCall()}},40000);
-    navigator.mediaDevices.getUserMedia(isVideo?{audio:true,video:{facingMode:'user',width:{ideal:640},height:{ideal:480}}}:{audio:true}).then(function(stream){
-      localStream=stream;if(isVideo){cEl('localVid').srcObject=stream;var lp=cEl('localVid').play();if(lp&&lp.catch)lp.catch(function(){})}
-      pc=newPc();stream.getTracks().forEach(function(t){pc.addTrack(t,stream)});
+    navigator.mediaDevices.getUserMedia(isVideo?{audio:CALL_AUD,video:{facingMode:'user',width:{ideal:640},height:{ideal:480}}}:{audio:CALL_AUD}).then(function(stream){
+      localStream=stream;if(isVideo){cEl('localVid').muted=true;cEl('localVid').defaultMuted=true;cEl('localVid').volume=0;cEl('localVid').srcObject=stream;var lp=cEl('localVid').play();if(lp&&lp.catch)lp.catch(function(){})}
+      stream.getAudioTracks().forEach(function(t){try{t.applyConstraints({echoCancellation:true,noiseSuppression:true,autoGainControl:true})}catch(e){}});pc=newPc();stream.getTracks().forEach(function(t){pc.addTrack(t,stream)});
       return pc.createOffer()}).then(function(o){return pc.setLocalDescription(o)}).then(function(){
       sendSig(peerId,{t:'offer',callId:callId,sdp:pc.localDescription,video:isVideo})
     }).catch(function(){callOutcome='none';cEl('callSt').textContent=isVideo?'Kamera/mikrofonga ruxsat berilmadi.':'Mikrofonga ruxsat berilmadi.';setTimeout(endCall,1600)});
@@ -970,9 +971,9 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
       cEl('callAccept').onclick=function(){
         cEl('callAccept').style.display='none';cEl('callDecline').style.display='none';
         if(isVideo)showVideoUi();
-        navigator.mediaDevices.getUserMedia(isVideo?{audio:true,video:{facingMode:'user',width:{ideal:640},height:{ideal:480}}}:{audio:true}).then(function(stream){
-          localStream=stream;if(isVideo){cEl('localVid').srcObject=stream;var lp=cEl('localVid').play();if(lp&&lp.catch)lp.catch(function(){})}
-          pc=newPc();stream.getTracks().forEach(function(t){pc.addTrack(t,stream)});
+        navigator.mediaDevices.getUserMedia(isVideo?{audio:CALL_AUD,video:{facingMode:'user',width:{ideal:640},height:{ideal:480}}}:{audio:CALL_AUD}).then(function(stream){
+          localStream=stream;if(isVideo){cEl('localVid').muted=true;cEl('localVid').defaultMuted=true;cEl('localVid').volume=0;cEl('localVid').srcObject=stream;var lp=cEl('localVid').play();if(lp&&lp.catch)lp.catch(function(){})}
+          stream.getAudioTracks().forEach(function(t){try{t.applyConstraints({echoCancellation:true,noiseSuppression:true,autoGainControl:true})}catch(e){}});pc=newPc();stream.getTracks().forEach(function(t){pc.addTrack(t,stream)});
           return pc.setRemoteDescription(new RTCSessionDescription(window._pendingOffer))
         }).then(function(){pendingIce.forEach(function(c){pc.addIceCandidate(new RTCIceCandidate(c))});pendingIce=[];return pc.createAnswer()})
           .then(function(a){return pc.setLocalDescription(a)}).then(function(){
