@@ -206,6 +206,79 @@ textarea.inp{resize:none;font-family:inherit}
 .top.conv button{padding:0;min-width:34px;height:34px}
 .top.conv #back{min-width:26px}
 .top.conv #lock{font-size:0}.top.conv #lock::after{content:'✕';font-size:16px}
+/* ===== Yashirin chat: silliq animatsiyalar ===== */
+@keyframes chIn{from{opacity:0;transform:translateY(28px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes chOut{to{opacity:0;transform:translateY(28px) scale(.98)}}
+@keyframes pinIn{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}
+@keyframes slF{from{opacity:0;transform:translateX(32px)}to{opacity:1;transform:none}}
+@keyframes slB{from{opacity:0;transform:translateX(-32px)}to{opacity:1;transform:none}}
+#chat{animation:chIn .38s cubic-bezier(.2,.85,.25,1)}
+#chat.out{animation:chOut .24s ease-in forwards;pointer-events:none}
+#pin{animation:pinIn .28s ease-out}
+.sl-f{animation:slF .32s cubic-bezier(.2,.85,.25,1)}
+.sl-b{animation:slB .32s cubic-bezier(.2,.85,.25,1)}
+.keys button,#f button,.pr{transition:transform .12s ease,background-color .2s}
+.keys button:active,#f button:active{transform:scale(.9)}
+.pr:active{transform:scale(.98)}
+@media (prefers-reduced-motion:reduce){#chat,#pin,.sl-f,.sl-b{animation:none!important}}
+/* ===== Yashirin chat: qo'shimcha chiroylar ===== */
+.dsep{align-self:center;font-size:12px;color:var(--mut);background:var(--card);padding:3px 12px;border-radius:12px;margin:8px 0 4px}
+.m.bigem,.m.me.bigem{background:none;padding:2px 6px;font-size:44px;line-height:1.15}
+.m.bigem .meta{color:var(--mut);opacity:1}
+.dwn{position:fixed;right:14px;top:0;width:42px;height:42px;border-radius:50%;border:0;background:var(--card);color:var(--pk);box-shadow:0 3px 14px rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;opacity:0;transform:translateY(12px) scale(.7);pointer-events:none;transition:opacity .2s,transform .25s cubic-bezier(.2,.9,.3,1.3);z-index:3;padding:0}
+.dwn.on{opacity:1;transform:none;pointer-events:auto}
+.dwn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.dwn i{position:absolute;top:-6px;right:-4px;min-width:20px;height:20px;box-sizing:border-box;border-radius:10px;background:var(--pk);color:#fff;font:700 12px/20px system-ui,sans-serif;text-align:center;padding:0 5px;font-style:normal;display:none}
+.dwn.has i{display:block;animation:bump .3s}
+#mm{animation:pop .18s cubic-bezier(.2,.9,.3,1.3);transform-origin:90% 100%}
+@keyframes lbIn{from{opacity:0}to{opacity:1}}
+@keyframes lbImg{from{transform:scale(.88);opacity:0}to{transform:none;opacity:1}}
+#lb{animation:lbIn .2s ease-out}
+#lb img{animation:lbImg .28s cubic-bezier(.2,.85,.25,1)}
+@keyframes onp{0%{box-shadow:0 0 0 0 rgba(63,209,43,.55)}70%,100%{box-shadow:0 0 0 7px rgba(63,209,43,0)}}
+.av2.on::after{animation:onp 2.4s ease-out infinite}
+@media (prefers-reduced-motion:reduce){#mm,#lb,#lb img,.av2.on::after,.dwn.has i{animation:none!important}.dwn{transition:none}}
+
+/* ===== Chat foni (tanlanadigan) ===== */
+:root{--patL:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cg fill='rgba(255,90,150,.20)'%3E%3Cpath transform='translate(34 38) scale(0.9)' d='M0 -3C-7 -11 -15 -1 0 10C15 -1 7 -11 0 -3Z'/%3E%3Cpath transform='translate(138 112) scale(1.25)' d='M0 -3C-7 -11 -15 -1 0 10C15 -1 7 -11 0 -3Z'/%3E%3Cpath transform='translate(172 34) scale(0.55)' d='M0 -3C-7 -11 -15 -1 0 10C15 -1 7 -11 0 -3Z'/%3E%3Cpath transform='translate(64 150) scale(0.7)' d='M0 -3C-7 -11 -15 -1 0 10C15 -1 7 -11 0 -3Z'/%3E%3Cpath transform='translate(104 18) scale(0.45)' d='M0 -3C-7 -11 -15 -1 0 10C15 -1 7 -11 0 -3Z'/%3E%3C/g%3E%3Cg transform='translate(96 70)'%3E%3Cg fill='rgba(255,255,255,.85)'%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(0)'/%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(45)'/%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(90)'/%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(135)'/%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(180)'/%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(225)'/%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(270)'/%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(315)'/%3E%3C/g%3E%3Ccircle r='3.4' fill='rgba(255,190,60,.55)'/%3E%3C/g%3E%3Cg transform='translate(22 112) scale(.6)'%3E%3Cg fill='rgba(255,255,255,.85)'%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(0)'/%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(45)'/%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(90)'/%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(135)'/%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(180)'/%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(225)'/%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(270)'/%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(315)'/%3E%3C/g%3E%3Ccircle r='3.4' fill='rgba(255,190,60,.55)'/%3E%3C/g%3E%3Cg transform='translate(168 170) scale(.7)'%3E%3Cg fill='rgba(255,255,255,.85)'%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(0)'/%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(45)'/%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(90)'/%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(135)'/%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(180)'/%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(225)'/%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(270)'/%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(315)'/%3E%3C/g%3E%3Ccircle r='3.4' fill='rgba(255,190,60,.55)'/%3E%3C/g%3E%3Cg fill='rgba(255,140,180,.28)'%3E%3Cpath transform='translate(150 76) scale(1)' d='M0 -6Q1 -1 6 0Q1 1 0 6Q-1 1 -6 0Q-1 -1 0 -6Z'/%3E%3Cpath transform='translate(52 92) scale(0.7)' d='M0 -6Q1 -1 6 0Q1 1 0 6Q-1 1 -6 0Q-1 -1 0 -6Z'/%3E%3Cpath transform='translate(100 176) scale(0.8)' d='M0 -6Q1 -1 6 0Q1 1 0 6Q-1 1 -6 0Q-1 -1 0 -6Z'/%3E%3Cpath transform='translate(184 120) scale(0.5)' d='M0 -6Q1 -1 6 0Q1 1 0 6Q-1 1 -6 0Q-1 -1 0 -6Z'/%3E%3C/g%3E%3C/svg%3E");--patD:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cg fill='rgba(255,120,170,.14)'%3E%3Cpath transform='translate(34 38) scale(0.9)' d='M0 -3C-7 -11 -15 -1 0 10C15 -1 7 -11 0 -3Z'/%3E%3Cpath transform='translate(138 112) scale(1.25)' d='M0 -3C-7 -11 -15 -1 0 10C15 -1 7 -11 0 -3Z'/%3E%3Cpath transform='translate(172 34) scale(0.55)' d='M0 -3C-7 -11 -15 -1 0 10C15 -1 7 -11 0 -3Z'/%3E%3Cpath transform='translate(64 150) scale(0.7)' d='M0 -3C-7 -11 -15 -1 0 10C15 -1 7 -11 0 -3Z'/%3E%3Cpath transform='translate(104 18) scale(0.45)' d='M0 -3C-7 -11 -15 -1 0 10C15 -1 7 -11 0 -3Z'/%3E%3C/g%3E%3Cg transform='translate(96 70)'%3E%3Cg fill='rgba(255,235,245,.16)'%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(0)'/%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(45)'/%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(90)'/%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(135)'/%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(180)'/%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(225)'/%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(270)'/%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(315)'/%3E%3C/g%3E%3Ccircle r='3.4' fill='rgba(255,196,80,.30)'/%3E%3C/g%3E%3Cg transform='translate(22 112) scale(.6)'%3E%3Cg fill='rgba(255,235,245,.16)'%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(0)'/%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(45)'/%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(90)'/%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(135)'/%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(180)'/%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(225)'/%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(270)'/%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(315)'/%3E%3C/g%3E%3Ccircle r='3.4' fill='rgba(255,196,80,.30)'/%3E%3C/g%3E%3Cg transform='translate(168 170) scale(.7)'%3E%3Cg fill='rgba(255,235,245,.16)'%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(0)'/%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(45)'/%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(90)'/%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(135)'/%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(180)'/%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(225)'/%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(270)'/%3E%3Cellipse cx='0' cy='-7' rx='2.6' ry='6' transform='rotate(315)'/%3E%3C/g%3E%3Ccircle r='3.4' fill='rgba(255,196,80,.30)'/%3E%3C/g%3E%3Cg fill='rgba(255,170,210,.20)'%3E%3Cpath transform='translate(150 76) scale(1)' d='M0 -6Q1 -1 6 0Q1 1 0 6Q-1 1 -6 0Q-1 -1 0 -6Z'/%3E%3Cpath transform='translate(52 92) scale(0.7)' d='M0 -6Q1 -1 6 0Q1 1 0 6Q-1 1 -6 0Q-1 -1 0 -6Z'/%3E%3Cpath transform='translate(100 176) scale(0.8)' d='M0 -6Q1 -1 6 0Q1 1 0 6Q-1 1 -6 0Q-1 -1 0 -6Z'/%3E%3Cpath transform='translate(184 120) scale(0.5)' d='M0 -6Q1 -1 6 0Q1 1 0 6Q-1 1 -6 0Q-1 -1 0 -6Z'/%3E%3C/g%3E%3C/svg%3E");--pat:var(--patL);--stars:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='20' cy='30' r='1.2' fill-opacity='.7'/%3E%3Ccircle cx='90' cy='12' r='.8' fill-opacity='.5'/%3E%3Ccircle cx='170' cy='48' r='1.4' fill-opacity='.8'/%3E%3Ccircle cx='214' cy='120' r='.9' fill-opacity='.5'/%3E%3Ccircle cx='60' cy='96' r='.8' fill-opacity='.45'/%3E%3Ccircle cx='128' cy='140' r='1.2' fill-opacity='.7'/%3E%3Ccircle cx='28' cy='190' r='1' fill-opacity='.6'/%3E%3Ccircle cx='188' cy='206' r='1.3' fill-opacity='.75'/%3E%3Ccircle cx='100' cy='224' r='.8' fill-opacity='.45'/%3E%3C/g%3E%3C/svg%3E");--cb:linear-gradient(165deg,#fff1f6 0%,#ffe3ee 38%,#f4e6ff 100%);--cg1:rgba(255,120,170,.28);--cg2:rgba(190,150,255,.26)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pat:var(--patD);--cb:linear-gradient(165deg,#21122a 0%,#2b1631 45%,#161226 100%);--cg1:rgba(255,80,150,.16);--cg2:rgba(130,90,230,.18)}}
+:root[data-theme="dark"]{--pat:var(--patD);--cb:linear-gradient(165deg,#21122a 0%,#2b1631 45%,#161226 100%);--cg1:rgba(255,80,150,.16);--cg2:rgba(130,90,230,.18)}
+#sConv{position:relative;isolation:isolate}
+#sConv>*:not(#cbg):not(.dwn){position:relative;z-index:1}
+#sConv>.dwn{z-index:2}
+#sConv>#cbg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+#cbgi{position:absolute;inset:-24px;transition:filter .2s}
+#cbgp{position:absolute;inset:0;background-image:var(--pat);background-size:200px 200px;background-repeat:repeat}
+#cbgp.dk{background-image:var(--patD)}
+#cbgd{position:absolute;inset:0}
+.bg-img{background-size:cover;background-repeat:no-repeat;background-position:center}
+.bg-rom{background:radial-gradient(70% 38% at 92% 4%,var(--cg1),transparent 70%),radial-gradient(80% 42% at 4% 98%,var(--cg2),transparent 70%),var(--cb)}
+.bg-dawn{background:radial-gradient(60% 35% at 80% 6%,rgba(255,236,170,.7),transparent 70%),linear-gradient(170deg,#ffd9c0,#ffb7c8 48%,#d9b8ff)}
+.bg-sunset{background:radial-gradient(60% 30% at 50% 0%,rgba(255,230,150,.55),transparent 70%),linear-gradient(175deg,#ffb36b,#ff7a8a 50%,#8a4fbf)}
+.bg-night{background-image:var(--stars),radial-gradient(70% 40% at 80% 5%,rgba(150,120,255,.35),transparent 70%),linear-gradient(175deg,#0b1030,#1b1647 55%,#3a1d57);background-size:240px 240px,auto,auto;background-repeat:repeat,no-repeat,no-repeat}
+.bg-garden{background:radial-gradient(60% 35% at 15% 8%,rgba(255,255,255,.7),transparent 70%),linear-gradient(170deg,#e6f7dc,#fff4c9 55%,#ffe0ec)}
+.bg-violet{background:linear-gradient(165deg,#f1e7ff,#d6c2ff 50%,#b9a2f5)}
+.bg-sea{background:linear-gradient(175deg,#e0f6ff,#a9d8f5 50%,#7fb4e8)}
+.bg-plain{background:var(--bg)}
+#sConv .m:not(.me):not(.stk):not(.bigem){box-shadow:0 1px 2px rgba(0,0,0,.12)}
+#sConv .m.me:not(.stk):not(.bigem){box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.top.conv #prb{display:none}
+#bgp{display:none;position:absolute;left:0;right:0;z-index:6;max-height:52%;overflow:auto;box-sizing:border-box;background:var(--bg);color:var(--fg);border-bottom:2px solid var(--pk);border-radius:0 0 18px 18px;box-shadow:0 10px 28px rgba(0,0,0,.3);padding:10px 12px 12px;animation:bgpIn .22s ease-out;overscroll-behavior:contain}
+@keyframes bgpIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+#bgp .bgh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+#bgp .bgt{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
+#bgp .bgt::-webkit-scrollbar{display:none}
+#bgp .bgt button{flex:none;width:58px;border:0;background:none;padding:0;color:var(--mut);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px}
+#bgp .bgt button.on{color:var(--pk);font-weight:700}
+#bgp .sw2{width:54px;height:54px;border-radius:14px;border:3px solid transparent;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(128,128,140,.35)}
+#bgp .bgt button.on .sw2{border-color:var(--pk)}
+#bgp .bgr{display:flex;align-items:center;gap:8px;font-size:13px;margin:5px 0}
+#bgp .bgr span{width:112px;flex:none;color:var(--mut)}
+#bgp .bgr input{flex:1;min-width:0;accent-color:var(--pk)}
+#bgp .bgr b{width:44px;text-align:right;font-size:12px;font-weight:600}
+#bgp .bga{display:flex;gap:8px;margin-top:8px}
+/* yashirin tugmalar joy egallamasin */
+#chat .top button[style*="hidden"]:not(#back){display:none}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head>
@@ -235,8 +308,9 @@ textarea.inp{resize:none;font-family:inherit}
 <div id="nk"><div class="c"><b id="nkh"></b><input id="nki" class="inp" maxlength="30" autocomplete="off"><div class="mut">Bu ism faqat sizga ko‘rinadi.</div><div id="nke" class="mut"></div>
   <button type="button" class="fb on" id="nkok">Saqlash</button><button type="button" class="fb" id="nkdel">Asl ismni qaytarish</button><button type="button" class="fb" id="nkno">Bekor qilish</button></div></div>
 <div id="chat">
-  <div class="top"><button id="back" style="visibility:hidden">‹</button><span id="cav"></span><div id="tw"><b id="ct">Chat</b><small id="cst"></small></div><span><button id="callbV" style="visibility:hidden">🎥</button> <button id="callb" style="visibility:hidden">📞</button> <button id="prb" style="visibility:hidden">👤</button> <button id="chg">PIN</button> <button id="lock">Yopish</button></span></div>
+  <div class="top"><button id="back" style="visibility:hidden">‹</button><span id="cav"></span><div id="tw"><b id="ct">Chat</b><small id="cst"></small></div><span><button id="callbV" style="visibility:hidden">🎥</button> <button id="callb" style="visibility:hidden">📞</button> <button id="bgb" style="visibility:hidden" aria-label="Chat foni">🎨</button> <button id="prb" style="visibility:hidden">👤</button> <button id="chg">PIN</button> <button id="lock">Yopish</button></span></div>
   <div id="note"></div>
+  <div id="bgp"></div>
   <div id="kbp">
     <div class="mut">Maydonga bosing, so‘ng bu oyna klaviatura ustiga tegib turguncha ▲ ▼ bosing.</div>
     <input id="kt" class="inp" autocomplete="off" placeholder="Shu yerga bosing">
@@ -273,6 +347,7 @@ textarea.inp{resize:none;font-family:inherit}
     <button type="button" id="prn" class="fb on" style="padding:12px 18px;flex:none">✏️ Ismni o‘zgartirish</button>
   </div>
   <div id="sConv" class="scr">
+    <div id="cbg"><div id="cbgi"></div><div id="cbgp"></div><div id="cbgd"></div></div>
     <div id="cbar" style="height:3px"></div><div id="cbio" class="mut" style="text-align:center;padding:2px 12px"></div>
     <div id="msgs"></div>
     <div id="stp"><div id="stt"></div><div id="stn"></div><div id="stg"></div></div>
@@ -280,7 +355,7 @@ textarea.inp{resize:none;font-family:inherit}
     <div id="recbar"><button type="button" class="ib" id="rcan">✕</button><span id="rtm">● 0:00</span><button type="button" id="rsend">Yuborish</button></div>
   </div>
 </div>
-<input type="file" id="fav" accept="image/*" hidden><input type="file" id="fmed" accept="image/*,video/*" hidden>
+<input type="file" id="fav" accept="image/*" hidden><input type="file" id="fbg" accept="image/*" hidden><input type="file" id="fmed" accept="image/*,video/*" hidden>
 <div id="callScr">
   <div id="callAv" class="av2"></div>
   <b id="callNm"></b>
@@ -1016,7 +1091,9 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
   var pingT=null,sb=null,meId=null,P={},urlC={},rendered={},renderedFor=null,rec=null,hold=false,upl=0,pd=null,curScr=null,names={},myFollows={},myFollowers={},pollT=null,allMsgs=[],searchRes=[],chan=null,tab='chats',q='',cur=null,ready=false,qt=null;
   function el(t,c){var e=document.createElement(t);if(c)e.className=c;return e}
   function pname(id){return names[id]?String(names[id]):'Foydalanuvchi'}
-  function scr(n){curScr=n;document.getElementById('nk').style.display='none';['sSetup','sMain','sConv','sProf','sPeer'].forEach(function(i){document.getElementById(i).style.display=(i===n)?'flex':'none'});back.style.visibility=(n==='sConv'||n==='sProf'||n==='sPeer')?'visible':'hidden';document.getElementById('prb').style.visibility=n==='sMain'?'visible':'hidden';document.getElementById('callb').style.visibility=(n==='sConv'&&cur&&mutual(cur))?'visible':'hidden';document.getElementById('callbV').style.visibility=(n==='sConv'&&cur&&mutual(cur))?'visible':'hidden';ct.textContent=n==='sConv'?hdr(cur):(n==='sProf'||n==='sPeer')?'Profil':'Chat';hdrAv(n);closeMenu();endEdit();closeKb();if(n!=='sConv')leaveAct()}
+  var RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches),scRank={sSetup:0,sMain:0,sConv:1,sProf:2,sPeer:2};
+  function scAnim(pv,n){if(!n||RM)return;var e=document.getElementById(n);if(!e)return;if(!pv){e.classList.remove('sl-f','sl-b');return}if(pv===n)return;e.classList.remove('sl-f','sl-b');e.classList.add((scRank[n]||0)>=(scRank[pv]||0)?'sl-f':'sl-b')}
+  function scr(n){var pv=curScr;curScr=n;document.getElementById('nk').style.display='none';['sSetup','sMain','sConv','sProf','sPeer'].forEach(function(i){document.getElementById(i).style.display=(i===n)?'flex':'none'});back.style.visibility=(n==='sConv'||n==='sProf'||n==='sPeer')?'visible':'hidden';document.getElementById('prb').style.visibility=n==='sMain'?'visible':'hidden';document.getElementById('callb').style.visibility=(n==='sConv'&&cur&&mutual(cur))?'visible':'hidden';document.getElementById('callbV').style.visibility=(n==='sConv'&&cur&&mutual(cur))?'visible':'hidden';document.getElementById('bgb').style.visibility=n==='sConv'?'visible':'hidden';ct.textContent=n==='sConv'?hdr(cur):(n==='sProf'||n==='sPeer')?'Profil':'Chat';hdrAv(n);closeMenu();closeBgp();endEdit();closeKb();if(n!=='sConv')leaveAct();scAnim(pv,n)}
   function hdrAv(n){var h=document.getElementById('cav');h.textContent='';document.querySelector('#chat .top').classList.toggle('conv',n==='sConv');if(n==='sConv'&&cur){var a=el('div','av2');paintAv(a,cur);h.appendChild(a)}}
   function hue(id){var h=0;for(var i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))%360;return 'hsl('+h+',55%,52%)'}
   function mkRow(id,subt){
@@ -1120,14 +1197,14 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
   function addMsg(x){
     if(!x||(x.sender!==meId&&x.recipient!==meId))return;
     if(allMsgs.some(function(m){return m.id===x.id}))return;
-    allMsgs.push(x);
+    allMsgs.push(x);fresh[x.id]=1;
     loadNames([other(x)]).then(function(){refresh();if(cur&&document.getElementById('sConv').style.display==='flex')renderConv()});
   }
   async function startData(){
     ready=false;note.textContent='Yuklanmoqda…';
     var me=await sb.from('chat_profiles').select('id,username,display_name,avatar_path,bio,theme,emoji,last_seen').eq('id',meId).maybeSingle();
     if(!me.data){note.textContent='Profil topilmadi. Qaytadan ro‘yxatdan o‘ting.';scr('sSetup');return}
-    setProf(me.data);applyTheme();kbLoad();
+    setProf(me.data);applyTheme();kbLoad();bgLoad();
     var f=await sb.from('chat_follows').select('followee').eq('follower',meId);
     myFollows={};(f.data||[]).forEach(function(x){myFollows[x.followee]=1});
     await loadNicks();
@@ -1292,7 +1369,7 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
       ic.innerHTML=ci.video?CI_VD:CI_PH;t1.textContent=ci.title;ar.textContent=ci.mine?'↗':'↙';t2.appendChild(ar);t2.appendChild(document.createTextNode(ci.sub));
       tx.appendChild(t1);tx.appendChild(t2);w.appendChild(ic);w.appendChild(tx);b.appendChild(w);
       b.onclick=function(){if(cur&&!pc&&mutual(cur))startCall(cur,ci.video)};return b}
-    if(k==='text'||!m.media_path){b.textContent=String(m.body);return b}
+    if(k==='text'||!m.media_path){b.textContent=String(m.body);if(k==='text'&&EMO&&EMO.test(b.textContent.trim()))b.classList.add('bigem');return b}
     b.textContent='Yuklanmoqda…';
     signed('chat-media',m.media_path).then(function(u){b.textContent='';var e;
       if(k==='image'){e=el('img');e.onload=stick;e.onclick=function(){var l=document.getElementById('lb');l.firstChild.src=u;l.style.display='flex'}}
@@ -1317,7 +1394,7 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
   function delMsg(id){
     if(!allMsgs.some(function(m){return m.id===id}))return;
     allMsgs=allMsgs.filter(function(m){return m.id!==id});
-    if(rendered[id]){rendered[id].remove();delete rendered[id]}
+    if(rendered[id]){fadeOut(rendered[id]);delete rendered[id]}
     if(editId===id)endEdit();if(menuId===id)closeMenu();refresh()}
   // Realtime xabari yetib kelmasa ham ✓✓ yangilanadi
   function syncRead(){
@@ -1517,13 +1594,66 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
   function pullEnd(){if(py===null)return;py=null;if(ready200){ready200=false;older()}else if(!busyOld)pl.textContent=''}
   box.addEventListener('touchend',pullEnd);box.addEventListener('touchcancel',function(){ready200=false;pullEnd()});
   box.addEventListener('wheel',function(e){if(e.deltaY<0&&box.scrollTop<=0)older()},{passive:true});
-  var fxSeen={};
+  var fxSeen={},fresh={};
   function renderConv(){
-    if(renderedFor!==cur){box.textContent='';rendered={};renderedFor=cur;lim=200}
-    var arr=allMsgs.filter(function(m){return other(m)===cur}),add=false;
-    arr.slice(-lim).forEach(function(m){if(rendered[m.id])return;box.appendChild(rendered[m.id]=bubble(m));add=true;
+    var first=renderedFor!==cur;
+    if(first){box.textContent='';rendered={};renderedFor=cur;lim=200;unread=0}
+    var near=first||box.scrollHeight-box.scrollTop-box.clientHeight<200,mineNew=false;
+    if(first||!box.querySelector('.m,.dsep'))lastDay='';
+    var arr=allMsgs.filter(function(m){return other(m)===cur}),add=false,fl=[];
+    arr.slice(-lim).forEach(function(m){if(rendered[m.id])return;var nb=rendered[m.id]=bubble(m);
+      var dk=m.created_at?dayKey(m.created_at):lastDay;
+      if(dk!==lastDay){lastDay=dk;var ds=el('div','dsep');ds.dataset.k=dk;ds.textContent=dayLabel(m.created_at);box.appendChild(ds);
+        if(!first&&fresh[m.id]&&!RM&&ds.animate)ds.animate([{opacity:0,transform:'scale(.7)'},{opacity:1,transform:'none'}],{duration:320,easing:'ease-out'})}
+      box.appendChild(nb);add=true;if(m.sender===meId)mineNew=true;
+      if(fresh[m.id]){delete fresh[m.id];if(!first)fl.push([nb,m.sender===meId])}
       if(m.sender===cur&&!m.read_at&&!document.hidden&&!fxSeen[m.id]){var fx=HeartFX.is(m)?HeartFX:DaisyFX.is(m)?DaisyFX:null;if(fx){fxSeen[m.id]=1;fx.play()}}});
-    if(add)box.scrollTop=box.scrollHeight;markRead()}
+    var go=near||mineNew;
+    if(add&&go)box.scrollTop=box.scrollHeight;
+    if(add&&!go)fl.forEach(function(a){if(!a[1])unread++});
+    (go?fl.slice(-3):[]).forEach(function(a){flyIn(a[0],a[1])});
+    dwnUpd();markRead()}
+  // ----- Kun ajratgichlari, katta emoji, "pastga" tugmasi -----
+  var lastDay='',unread=0,MON=['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'],EMO=null;
+  try{EMO=new RegExp('^(?:\\p{Extended_Pictographic}[\\uFE0F\\u200D\\u{1F3FB}-\\u{1F3FF}]*){1,3}$','u')}catch(e){}
+  function dayKey(s){var d=new Date(s);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()}
+  function dayLabel(s){var d=new Date(s),n=new Date();if(dayKey(d)===dayKey(n))return 'Bugun';
+    if(dayKey(d)===dayKey(new Date(n.getFullYear(),n.getMonth(),n.getDate()-1)))return 'Kecha';
+    return d.getDate()+'-'+MON[d.getMonth()]+(d.getFullYear()!==n.getFullYear()?' '+d.getFullYear():'')}
+  function cleanSep(){var s=box.querySelectorAll('.dsep'),i,n;
+    for(i=0;i<s.length;i++){n=s[i].nextElementSibling;if(!n||n.classList.contains('dsep'))s[i].remove()}
+    s=box.querySelectorAll('.dsep');lastDay=s.length?s[s.length-1].dataset.k:''}
+  var fab=el('button','dwn');fab.type='button';fab.setAttribute('aria-label','Pastga');
+  fab.innerHTML='<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><i></i>';
+  document.getElementById('sConv').appendChild(fab);
+  function dwnUpd(){
+    if(curScr!=='sConv'){fab.classList.remove('on');return}
+    var far=box.scrollHeight-box.scrollTop-box.clientHeight>260;
+    if(!far)unread=0;
+    fab.style.top=Math.max(0,box.getBoundingClientRect().bottom-54)+'px';
+    fab.lastChild.textContent=unread>99?'99+':String(unread);
+    fab.classList.toggle('has',unread>0);fab.classList.toggle('on',far)}
+  box.addEventListener('scroll',dwnUpd,{passive:true});window.addEventListener('resize',dwnUpd);
+  fab.addEventListener('pointerdown',function(e){e.preventDefault()});
+  fab.onclick=function(){box.scrollTo({top:box.scrollHeight,behavior:RM?'auto':'smooth'})};
+  // Yangi xabar: o'zimiznikilar yozish maydonidan uchib chiqadi, kelganlari chapdan sekin paydo bo'ladi
+  function flyIn(b,mine){
+    if(RM||!b.animate)return;
+    var r=b.getBoundingClientRect(),dx=-28,dy=22,sc=.85;
+    if(mine){var f=document.getElementById('f'),fr=f&&f.getBoundingClientRect();sc=.6;
+      if(fr&&fr.height){dx=(fr.left+fr.width*.7)-(r.left+r.width/2);dy=(fr.top+fr.height/2)-(r.top+r.height/2)}else{dx=24;dy=60}}
+    var big=b.classList.contains('bigem'),fr2=[{transform:'translate('+dx+'px,'+dy+'px) scale('+sc+')',opacity:0},{opacity:1,offset:.3}];
+    if(big)fr2.push({transform:'scale(1.22)',opacity:1,offset:.72});
+    fr2.push({transform:'none',opacity:1});
+    b.animate(fr2,{duration:big?560:(mine?460:380),easing:'cubic-bezier(.2,.85,.25,1)'})}
+  function fadeOut(b){
+    if(RM||!b.animate||!b.isConnected){b.remove();return}
+    b.style.pointerEvents='none';
+    var a=b.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX('+(b.classList.contains('me')?40:-40)+'px) scale(.8)'}],{duration:240,easing:'ease-in'});
+    a.onfinish=a.oncancel=function(){b.remove();cleanSep()}}
+  function sendBump(){
+    var bt=document.querySelector('#f button:not([type=button])');
+    if(bt&&bt.animate&&!RM)bt.animate([{transform:'scale(1)'},{transform:'scale(.8) rotate(-14deg)'},{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:300,easing:'ease-out'})}
   function openConv(id){cur=id;renderedFor=null;scr('sConv');joinAct();loadNames([id],true).then(function(){if(cur===id)paintStatus()});syncRead();renderConv();convForm();paintStatus();
     if(peerMsgs(id).length<200)fetchOlder(id).then(function(got){if(got&&cur===id){redraw();box.scrollTop=box.scrollHeight}});
     var p=P[id]||{};document.getElementById('cbio').textContent=p.bio||'';document.getElementById('cbar').style.background=p.theme||'transparent'}
@@ -1639,7 +1769,7 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
         if(r.error||!r.data){note.textContent='Tahrirlanmadi.';return}
         note.textContent='';var o=allMsgs.filter(function(m){return m.id===id})[0];if(o)updMsg(Object.assign({},o,{body:v,edited_at:new Date().toISOString()}))});
       return}
-    i.value='';sendAct('');
+    i.value='';sendAct('');sendBump();if(navigator.vibrate){try{navigator.vibrate(8)}catch(e){}}
     sb.from('chat_messages').insert({sender:meId,recipient:cur,body:v}).select().single().then(function(r){
       if(r.error)note.textContent='Yuborilmadi. Ikkalangiz bir-biringizni follow qilishingiz kerak.';else{note.textContent='';if(HeartFX.is(r.data)){DaisyFX.stop();HeartFX.play()}else if(DaisyFX.is(r.data))DaisyFX.play();addMsg(r.data)}
     });
@@ -1668,8 +1798,96 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
     var pn=document.getElementById('stp'),o=pn.classList.toggle('open');this.classList.toggle('on',o);
     if(o&&!stkBuilt){stkBuilt=true;var t=document.getElementById('stt');STK.forEach(function(P,p){var b=el('button');b.type='button';b.title=P.name;b.appendChild(stkMedia(p,0));b.onclick=function(){stkCur=p;stkShow()};t.appendChild(b)});stkShow()}
     box.scrollTop=box.scrollHeight};
+  // ----- Chat foni: tanlash, galereya, qo'lda sozlash; Supabase'da saqlanadi -----
+  var BGP=[['rom','Romantik',1],['dawn','Tong',.5],['sunset','Shafaq',.4],['night','Tun',.9],['garden','Bog‘',1],['violet','Binafsha',.4],['sea','Dengiz',0],['plain','Oddiy',0]];
+  var BGD={k:'rom',path:null,pat:1,zoom:100,x:50,y:50,dim:0,blur:0},bgS,bgBlob=null,bgUrl=null,bgUrlFor=null,bgTok=0,bgPT=null,bgWarned=false;
+  function bgClamp(v,a,b,d){v=+v;return isFinite(v)?Math.min(b,Math.max(a,v)):d}
+  function bgNorm(o){
+    var d=Object.assign({},BGD);if(o&&typeof o==='object')Object.keys(d).forEach(function(k){if(o[k]!==undefined&&o[k]!==null)d[k]=o[k]});
+    d.pat=bgClamp(d.pat,0,1,1);d.zoom=bgClamp(d.zoom,100,300,100);d.x=bgClamp(d.x,0,100,50);d.y=bgClamp(d.y,0,100,50);d.dim=bgClamp(d.dim,0,70,0);d.blur=bgClamp(d.blur,0,12,0);
+    d.path=typeof d.path==='string'&&d.path?d.path:null;
+    var ok=BGP.some(function(p){return p[0]===d.k})||(d.k==='img'&&(d.path||bgBlob));if(!ok)d.k='rom';
+    return d}
+  try{bgS=bgNorm(JSON.parse(ls('cbg')||'null'))}catch(e){bgS=bgNorm(null)}
+  function bgGetUrl(){
+    var k=bgBlob?'blob':bgS.path;if(!k)return Promise.reject(new Error('x'));
+    if(bgUrlFor===k&&bgUrl)return Promise.resolve(bgUrl);
+    return (bgBlob?Promise.resolve(bgBlob):signed('chat-avatars',bgS.path)).then(function(u){bgUrl=u;bgUrlFor=k;return u})}
+  function applyBg(){
+    var s=bgS,i=nel('cbgi'),p=nel('cbgp'),d=nel('cbgd'),img=s.k==='img',tok=++bgTok;
+    if(i.getAttribute('data-k')!==s.k){i.style.cssText='';i.className=img?'bg-img':'bg-'+s.k;i.setAttribute('data-k',s.k)}
+    p.style.opacity=img?0:s.pat;p.className=s.k==='night'?'dk':'';
+    d.style.background='rgba(0,0,0,'+(img?s.dim/100:0)+')';
+    if(!img)return;
+    i.style.backgroundPosition=s.x+'% '+s.y+'%';i.style.transformOrigin=s.x+'% '+s.y+'%';
+    i.style.transform='scale('+(s.zoom/100)+')';i.style.filter=s.blur?'blur('+s.blur+'px)':'';
+    bgGetUrl().then(function(u){if(tok<=bgTok&&bgS.k==='img')i.style.backgroundImage='url("'+u+'")'}).catch(function(){})}
+  function bgPush(){
+    if(!sb||!meId||(bgS.k==='img'&&!bgS.path))return;
+    sb.from('chat_settings').upsert({user_id:meId,device:'bg',kb_height:0,bg:bgS,updated_at:new Date().toISOString()}).then(function(r){
+      if(r.error&&!bgWarned){bgWarned=true;note.textContent='Fon serverga saqlanmadi: Supabase’da SQL ishga tushiring.'}})}
+  function bgSave(){ls('cbg',JSON.stringify(bgS));clearTimeout(bgPT);bgPT=setTimeout(bgPush,600)}
+  function bgLoad(){
+    sb.from('chat_settings').select('bg').eq('user_id',meId).eq('device','bg').maybeSingle().then(function(r){
+      if(r.error)return;
+      if(r.data&&r.data.bg&&r.data.bg.k){bgS=bgNorm(r.data.bg);ls('cbg',JSON.stringify(bgS));bgUrlFor=null;applyBg()}
+      else if(ls('cbg'))bgPush()})}
+  function bgSet(o){Object.assign(bgS,o);bgS=bgNorm(bgS);applyBg();bgSave();bgPanel()}
+  function bgDel(){
+    var old=bgS.path;if(old&&sb)sb.storage.from('chat-avatars').remove([old]);
+    if(bgBlob){URL.revokeObjectURL(bgBlob);bgBlob=null}bgUrl=null;bgUrlFor=null;bgS.path=null;
+    if(bgS.k==='img'){bgS.k='rom';bgS.pat=1}applyBg();bgSave();bgPanel()}
+  function bgTile(name,cls,on,fn,inner){
+    var b=el('button');b.type='button';if(on)b.className='on';var s=el('div','sw2 '+cls);
+    if(inner){if(typeof inner==='string')s.textContent=inner;else s.appendChild(inner)}
+    var l=el('span');l.textContent=name;b.appendChild(s);b.appendChild(l);b.onclick=fn;return b}
+  function bgSlide(box,label,min,max,val,fmt,set){
+    var r=el('div','bgr'),a=el('span'),i=el('input'),v=el('b');a.textContent=label;i.type='range';i.min=min;i.max=max;i.value=val;v.textContent=fmt(+val);
+    i.oninput=function(){v.textContent=fmt(+i.value);set(+i.value);applyBg()};i.onchange=bgSave;
+    r.appendChild(a);r.appendChild(i);r.appendChild(v);box.appendChild(r)}
+  function bgPanel(){
+    var p=nel('bgp'),s=bgS,has=!!(s.path||bgBlob),pc=function(v){return v+'%'};p.textContent='';
+    var h=el('div','bgh'),t=el('b'),ok=el('button','fb on');t.textContent='Chat foni';ok.type='button';ok.textContent='Tayyor';ok.onclick=closeBgp;h.appendChild(t);h.appendChild(ok);p.appendChild(h);
+    var row=el('div','bgt');
+    BGP.forEach(function(o){row.appendChild(bgTile(o[1],'bg-'+o[0],s.k===o[0],function(){bgSet({k:o[0],pat:o[2]})}))});
+    if(has){var th=el('div');th.style.cssText='width:100%;height:100%;background-size:cover;background-position:center';
+      bgGetUrl().then(function(u){th.style.backgroundImage='url("'+u+'")'}).catch(function(){});
+      row.appendChild(bgTile('Mening rasmim','',s.k==='img',function(){bgSet({k:'img'})},th))}
+    row.appendChild(bgTile('Galereya','bg-plain',false,function(){pick(nel('fbg'))},'📷'));
+    p.appendChild(row);
+    if(s.k==='img'){
+      bgSlide(p,'Kattalik',100,300,s.zoom,pc,function(v){bgS.zoom=v});
+      bgSlide(p,'Chapga ↔ o‘ngga',0,100,s.x,pc,function(v){bgS.x=v});
+      bgSlide(p,'Tepaga ↕ pastga',0,100,s.y,pc,function(v){bgS.y=v});
+      bgSlide(p,'Qoraytirish',0,70,s.dim,pc,function(v){bgS.dim=v});
+      bgSlide(p,'Xiralashtirish',0,12,s.blur,function(v){return v+' px'},function(v){bgS.blur=v});
+    }else bgSlide(p,'Naqsh',0,100,Math.round(s.pat*100),pc,function(v){bgS.pat=v/100});
+    var a=el('div','bga'),rs=el('button','fb');rs.type='button';rs.textContent='Sozlamani tiklash';
+    rs.onclick=function(){if(bgS.k==='img')bgSet({zoom:100,x:50,y:50,dim:0,blur:0});else{var d=BGP.filter(function(o){return o[0]===bgS.k})[0];bgSet({pat:d?d[2]:1})}};
+    a.appendChild(rs);
+    if(has){var dl=el('button','fb');dl.type='button';dl.textContent='Rasmni o‘chirish';dl.onclick=bgDel;a.appendChild(dl)}
+    p.appendChild(a)}
+  function openBgp(){var p=nel('bgp'),h=document.querySelector('#chat .top');
+    p.style.top=(h.getBoundingClientRect().bottom-chat.getBoundingClientRect().top)+'px';bgPanel();p.style.display='block'}
+  function closeBgp(){var p=nel('bgp');if(p)p.style.display='none'}
+  nel('bgb').onclick=function(){nel('bgp').style.display==='block'?closeBgp():openBgp()};
+  document.addEventListener('pointerdown',function(e){var p=nel('bgp');if(p.style.display==='block'&&!p.contains(e.target)&&!nel('bgb').contains(e.target))closeBgp()},true);
+  var fbg=nel('fbg');
+  fbg.onchange=function(){
+    hold=false;var f=fbg.files[0];if(!f)return;note.textContent='Tayyorlanmoqda…';
+    shrink(f,1600,.82,false).then(function(b){
+      note.textContent='';var old=bgS.path;if(bgBlob)URL.revokeObjectURL(bgBlob);bgBlob=URL.createObjectURL(b);bgUrl=null;bgUrlFor=null;
+      bgS=bgNorm(Object.assign({},bgS,{k:'img',path:null,zoom:100,x:50,y:50,dim:0,blur:0}));applyBg();bgPanel();
+      if(!sb||!meId)return;var np=meId+'/bg-'+uuid()+'.jpg';
+      sb.storage.from('chat-avatars').upload(np,b,{contentType:'image/jpeg',upsert:false}).then(function(r){
+        if(r.error){note.textContent='Rasm serverga yuklanmadi: '+r.error.message;return}
+        if(old)sb.storage.from('chat-avatars').remove([old]);
+        bgS.path=np;bgSave()})
+    },function(){note.textContent='Rasmni o‘qib bo‘lmadi.'})};
+  fbg.oncancel=function(){hold=false};
+  applyBg();
   function lock(){HeartFX.stop();DaisyFX.stop();ping(true);pin.style.display='none';chat.style.display='none';document.getElementById('lb').style.display='none';scr(null);unlocked=false;stopData();note.textContent=''}
-  document.getElementById('lock').onclick=lock;
+  document.getElementById('lock').onclick=function(){if(RM||chat.classList.contains('out')){lock();return}chat.classList.add('out');setTimeout(function(){chat.classList.remove('out');lock()},240)};
   document.getElementById('chg').onclick=function(){openPin('menu')};
   document.addEventListener('visibilitychange',function(){if(document.hidden){if(!hold&&!rec&&!upl)lock()}else setTimeout(function(){hold=false},1500)});
 })();
