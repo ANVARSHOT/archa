@@ -374,6 +374,15 @@ textarea.inp{resize:none;font-family:inherit}
 #chat[data-bg] .top:not(.conv) #prb::after{content:'';width:20px;height:20px;background:var(--ac);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='8' r='4.5'/%3E%3Cpath d='M3 21c0-4.5 4-7 9-7s9 2.5 9 7z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='8' r='4.5'/%3E%3Cpath d='M3 21c0-4.5 4-7 9-7s9 2.5 9 7z'/%3E%3C/svg%3E") center/contain no-repeat}
 #chat[data-bg] .top button[style*="hidden"]:not(#back){display:none}
 #chat[data-bg] .top.conv #chg,#chat[data-bg] .top.conv #prb{display:none}
+.cvol{position:absolute;left:50%;transform:translateX(-50%);bottom:max(24px,calc(150px - 40px));z-index:5;width:min(300px,82%);box-sizing:border-box;display:block;padding:14px 18px 12px;border-radius:24px;background:rgba(36,6,18,.72);border:1.5px solid rgba(255,45,114,.55);box-shadow:0 0 18px rgba(255,45,114,.35),inset 0 0 14px rgba(255,45,114,.15);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff}
+.cvh{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;opacity:.95}.cvh b{color:#ff7aa8;font-variant-numeric:tabular-nums}
+.cvr{display:flex;align-items:center;gap:12px;color:#ff7aa8}
+.cvr input{flex:1;min-width:0;height:32px;margin:0;background:none;-webkit-appearance:none;appearance:none;touch-action:none}
+.cvr input::-webkit-slider-runnable-track{height:8px;border-radius:8px;background:linear-gradient(90deg,#d1084c,#ff5c93) 0/var(--p) 100% no-repeat,rgba(255,255,255,.16)}
+.cvr input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-7px;border-radius:50%;background:#fff;border:4px solid #ff2d72;box-sizing:border-box;box-shadow:0 0 12px rgba(255,45,114,.9)}
+.cvr input::-moz-range-track{height:8px;border-radius:8px;background:rgba(255,255,255,.16)}
+.cvr input::-moz-range-progress{height:8px;border-radius:8px;background:#ff2d72}
+.cvr input::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:4px solid #ff2d72}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head>
@@ -1700,6 +1709,22 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
     if(localStream){localStream.getTracks().forEach(function(t){t.stop()});localStream=null}
     if(outChan){try{sb.removeChannel(outChan)}catch(e){}outChan=null}
     cEl('remoteAu').srcObject=null;callUiReset();cEl('callScr').style.display='none';callPeer=null;callId=null;isCaller=false;pendingIce=[]}
+  // Qo'ng'iroq ovozi balandligi
+  (function(){
+    var w=document.createElement('label'),r=document.createElement('input'),v=1;
+    try{var x=parseFloat(localStorage.getItem('callVol'));if(x>=0&&x<=1)v=x}catch(e){}
+    var ico=function(p){return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h3l5-4v14l-5-4H4z" fill="currentColor"/>'+p+'</svg>'};
+    w.className='cvol';r.type='range';r.min=0;r.max=100;r.value=Math.round(v*100);r.setAttribute('aria-label','Qo‘ng‘iroq ovozi');
+    var h=document.createElement('div'),t=document.createElement('span'),n=document.createElement('b'),row=document.createElement('div');
+    h.className='cvh';t.textContent='Ovoz balandligi';h.append(t,n);row.className='cvr';
+    row.innerHTML=ico('')+ico('<path d="M15.500 8.500a5 5 0 0 1 0 7M18.500 5.500a9 9 0 0 1 0 13"/>');row.insertBefore(r,row.lastChild);
+    w.append(h,row);cEl('callScr').appendChild(w);
+    function paint(){n.textContent=r.value+'%';r.style.setProperty('--p',r.value+'%')}
+    paint();r.addEventListener('input',paint);
+    function set(){cEl('remoteAu').volume=v;cEl('remoteVid').volume=v}
+    r.oninput=function(){v=r.value/100;set();try{localStorage.setItem('callVol',v)}catch(e){}};
+    ['remoteAu','remoteVid'].forEach(function(i){cEl(i).addEventListener('playing',set)});set();
+  })();
   cEl('callb').onclick=function(){if(cur)startCall(cur,false)};
   cEl('callbV').onclick=function(){if(cur)startCall(cur,true)};
   var actCh=null,act='',actT=null,actSent=0;
