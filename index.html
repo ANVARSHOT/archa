@@ -385,6 +385,51 @@ textarea.inp{resize:none;font-family:inherit}
 .cvr input::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:4px solid #ff2d72}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style id="redesign">
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap');
+html:root:root{--bg:#141021;--fg:#f5f0ff;--mut:#a79dc0;--card:#231d36;--them:#2a2342;--pk:#ff6f91;color-scheme:dark}
+body,button,input,textarea{font-family:Nunito,system-ui,sans-serif}
+body{background:radial-gradient(120% 60% at 50% 0,#2d2150 0,var(--bg) 70%) fixed}
+#board{border-radius:28px;padding:8px;box-shadow:0 0 0 1px #3a3158,0 20px 50px #0007}
+.tile>div{border-radius:18px}
+nav{margin:0 10px 8px;border:1px solid #352c52;border-radius:26px;background:var(--card);padding:8px 0}
+nav .on{font-weight:800}
+.keys button{border:1px solid #3a3158}
+#chat .top{margin:8px 8px 0;border:1px solid #352c52;border-radius:24px;background:var(--card)}
+#chat .top button{border-radius:50px;background:#322a4e}
+#msgs{gap:8px;padding:16px 12px}
+.m{border-radius:22px 22px 22px 6px;padding:10px 14px;line-height:1.4}
+.m.me{border-radius:22px 22px 6px 22px;background:var(--mine,linear-gradient(135deg,#ff6f91,#8f5bea))}
+.m.stk,.m.me.stk{background:none}
+#chat #t{border-radius:24px;border:1px solid #3a3158;background:var(--card);color:var(--fg);padding-left:16px}
+#list .row{background:var(--card);border:0;border-radius:20px;padding:12px;margin-top:8px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--pk);outline-offset:2px}
+
+/* liquid glass */
+nav,#chat .top,.keys button,#chat #t,#list .row{background:linear-gradient(135deg,#ffffff24,#ffffff0a);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);border:1px solid #ffffff2e;box-shadow:inset 0 1px 0 #ffffff40,0 8px 24px #0004}
+#chat .top button{background:#ffffff1c;border:1px solid #ffffff26;box-shadow:inset 0 1px 0 #ffffff33}
+#pin,#chat{background-image:radial-gradient(70% 40% at 10% 5%,#8f5bea55,transparent),radial-gradient(70% 40% at 100% 85%,#ff6f9140,transparent)}
+/* animatsiyalar */
+button,nav .i,#list .row{transition:transform .25s cubic-bezier(.3,1.6,.5,1),filter .2s}
+button:active,nav .i:active{transform:scale(.9);filter:brightness(1.25)}
+#list .row:active{transform:scale(.97)}
+#pin,#chat,.scr,.fade,#board{animation:panel .32s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes panel{from{opacity:0;transform:translateY(18px) scale(.98)}}
+@media (prefers-reduced-motion:reduce){button,nav .i,#list .row{transition:none}#pin,#chat,.scr,.fade,#board{animation:none}}
+
+#xat{position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;padding:20px;background:#0d0918e6}
+#xat .env{position:absolute;width:220px;height:140px;border-radius:14px;background:#ff6f91;animation:kel 1s cubic-bezier(.3,1.5,.5,1)}
+#xat .env i{position:absolute;inset:0 0 40% 0;background:#e85a7e;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .7s}
+#xat .env span{position:absolute;left:0;right:0;top:56px;text-align:center;font-size:40px}
+#xat.open .env{opacity:0;transform:translateY(120px) scale(.8);transition:.6s .7s}
+#xat.open .env i{transform:rotateX(180deg)}
+#xat .paper{position:relative;width:100%;max-width:400px;max-height:80vh;overflow:auto;box-sizing:border-box;padding:24px;border-radius:24px;background:#fff6f8;color:#3b1730;opacity:0;pointer-events:none;transform:translateY(80px) scale(.6);transition:.8s 1s cubic-bezier(.2,1.2,.4,1)}
+#xat.open .paper{opacity:1;transform:none;pointer-events:auto}
+#xat p{white-space:pre-wrap;font-size:17px;line-height:1.6;margin:0 0 16px}
+#xat button{width:100%;padding:12px;border:0;border-radius:50px;background:#ff6f91;color:#fff;font-size:16px;visibility:hidden}
+#xat button.show{visibility:visible}
+@keyframes kel{from{opacity:0;transform:translateY(-60vh) rotate(-20deg)}}
+</style>
 </head>
 <body>
 <div class="tabs"><b id="ttl">Game</b><span id="sub">Top</span><span class="ver">v3</span></div>
@@ -1524,6 +1569,29 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
   var EMS=['❤️','😂','😮','😢','👍','🔥'];
   var MORE='🥰 😍 😘 😚 💋 🤗 🥺 😊 ☺️ 😁 😄 😅 🤣 😉 😌 😇 🙂 🙃 😋 😜 🤪 😎 🤩 🥳 😏 🤭 🫢 🤫 🤔 🫡 🤨 😐 😑 😶 🙄 😬 😴 🥱 😒 😞 😔 🥲 😭 😤 😠 😡 🤯 😳 😱 😨 🥵 🥶 🤒 🤮 🤡 💀 🙈 🙉 🙊 💖 💕 💞 💘 💝 🧡 💛 💚 💙 💜 🖤 🤍 💔 ❤️‍🔥 💯 ✨ 🌹 🌼 🎉 🎁 👏 🙏 👌 🤝 🫶 💪 👎 ✌️ 🤞 👀 ✅ ❌';
   function findMsg(id){return allMsgs.filter(function(z){return z.id===id})[0]}
+  (function(){
+    var TEXT='Sevgilim,xafa qildim bilama,chin dildan uzur surayman,sen bilan utkazgam vaqtim hammasidan ustun lekin har doimam men hohlagan narsa bolmayapti,seni qattiq sevaman menga achchiq qilmaysam degan umiddaman,kechirolasammi hech qanaqa ichingda jahlsiz shirin gaplar bilan,agar bolsa meni erkalab uygoting😊😊😊\n\nSeni Sevgiling Anvar akoooovv';
+    var chat=document.getElementById('chat'),ov=null,timer=0,busy=false;
+    function seen(){try{return localStorage.getItem('xat2_'+meId)}catch(e){return null}}
+    function close(){clearInterval(timer);if(ov){ov.remove();ov=null}}
+    function open(){
+      ov=document.createElement('div');ov.id='xat';
+      ov.innerHTML='<div class="env"><i></i><span>💌</span></div><div class="paper"><p></p><button type="button">Yopish</button></div>';
+      chat.appendChild(ov);
+      var o=ov,p=o.querySelector('p'),b=o.querySelector('button'),a=Array.from(TEXT),n=0;
+      setTimeout(function(){if(ov!==o)return;o.classList.add('open');
+        timer=setInterval(function(){p.textContent=a.slice(0,++n).join('');p.parentNode.scrollTop=p.parentNode.scrollHeight;
+          if(n>=a.length){clearInterval(timer);b.classList.add('show')}},35)},1800);
+      b.onclick=function(){try{localStorage.setItem('xat2_'+meId,'1')}catch(e){}close()}}
+    setInterval(function(){
+      var on=getComputedStyle(chat).display!=='none'&&!document.hidden&&sb&&meId;
+      if(!on){close();return}
+      if(ov||busy||seen())return;busy=true;var id=meId;
+      sb.from('chat_profiles').select('username,display_name').eq('id',id).maybeSingle().then(function(r){
+        busy=false;if(r.error||!r.data||id!==meId||ov)return;
+        if(/anvar/i.test(r.data.username+' '+r.data.display_name))return;
+        if(getComputedStyle(chat).display!=='none')open()})},700);
+  })();
   function sumMsg(m){
     if(m.body===VN&&m.kind==='video')return VN;if(m.kind==='image')return '📷 Rasm';if(m.kind==='audio')return '🎤 Ovozli xabar';if(m.kind==='video')return '🎬 Video';
     var t=String(m.body);if(/^st:\d+:\d+$/.test(t))return 'Stiker';if(/^call:/.test(t))return '📞 Qo‘ng‘iroq';return t.slice(0,120)}
