@@ -417,18 +417,6 @@ button:active,nav .i:active{transform:scale(.9);filter:brightness(1.25)}
 @keyframes panel{from{opacity:0;transform:translateY(18px) scale(.98)}}
 @media (prefers-reduced-motion:reduce){button,nav .i,#list .row{transition:none}#pin,#chat,.scr,.fade,#board{animation:none}}
 
-#xat{position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;padding:20px;background:#0d0918e6}
-#xat .env{position:absolute;width:220px;height:140px;border-radius:14px;background:#ff6f91;animation:kel 1s cubic-bezier(.3,1.5,.5,1)}
-#xat .env i{position:absolute;inset:0 0 40% 0;background:#e85a7e;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .7s}
-#xat .env span{position:absolute;left:0;right:0;top:56px;text-align:center;font-size:40px}
-#xat.open .env{opacity:0;transform:translateY(120px) scale(.8);transition:.6s .7s}
-#xat.open .env i{transform:rotateX(180deg)}
-#xat .paper{position:relative;width:100%;max-width:400px;max-height:80vh;overflow:auto;box-sizing:border-box;padding:24px;border-radius:24px;background:#fff6f8;color:#3b1730;opacity:0;pointer-events:none;transform:translateY(80px) scale(.6);transition:.8s 1s cubic-bezier(.2,1.2,.4,1)}
-#xat.open .paper{opacity:1;transform:none;pointer-events:auto}
-#xat p{white-space:pre-wrap;font-size:17px;line-height:1.6;margin:0 0 16px}
-#xat button{width:100%;padding:12px;border:0;border-radius:50px;background:#ff6f91;color:#fff;font-size:16px;visibility:hidden}
-#xat button.show{visibility:visible}
-@keyframes kel{from{opacity:0;transform:translateY(-60vh) rotate(-20deg)}}
 .gsw{display:flex;gap:6px;width:100%;max-width:380px;background:var(--card);border-radius:14px;padding:4px;box-sizing:border-box;flex:none}
 .gsw button{flex:1;border:0;border-radius:11px;padding:9px;background:none;color:var(--mut);font-weight:800;font-size:14px}
 .gsw button.on{background:var(--pk);color:#fff}
@@ -654,6 +642,44 @@ window.HeartFX=(function(){
     raf=requestAnimationFrame(frame)}
   function is(m){return !!m&&(!m.kind||m.kind==='text')&&String(m.body).replace(/[\uFE0F\s]/g,'')==='\u2764\u2764\u2764'}
   return {play:play,stop:stop,is:is}
+})();
+</script>
+<script>
+// Zinnura chat bo'limini ochganda: zarrachali yurak animatsiyasi (kutubxonasiz)
+window.LoveFX=(function(){
+  var box=null,raf=0,auto=null;
+  var D='M300,107.77C284.68,55.67,239.76,0,162.31,0,64.83,0,0,82.08,0,171.71c0,.48,0,.95,0,1.43-.52,19.5,0,217.94,299.87,379.69v0l0,0,.05,0,0,0,0,0v0C600,391.08,600.48,192.64,600,173.14c0-.48,0-.95,0-1.43C600,82.08,535.17,0,437.69,0,360.24,0,315.32,55.67,300,107.77';
+  function ease(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2}
+  function stop(){cancelAnimationFrame(raf);clearTimeout(auto);if(box){box.remove();box=null}}
+  function play(){
+    stop();
+    var p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',D);
+    var len=p.getTotalLength(),P=[],i,q;
+    for(i=0;i<len;i+=.25){q=p.getPointAtLength(i);
+      P.push([q.x-300+(Math.random()-.5)*30,-q.y+276+(Math.random()-.5)*30,(Math.random()-.5)*70,i*.002,2+Math.random()*3])}
+    var me=box=document.createElement('div');me.setAttribute('role','img');me.setAttribute('aria-label','Yurak animatsiyasi. Yopish uchun bosing');
+    me.style.cssText='position:fixed;inset:0;z-index:7;background:#000;opacity:0;transition:opacity .4s;touch-action:none';
+    var cv=document.createElement('canvas');cv.style.cssText='width:100%;height:100%;display:block';
+    me.appendChild(cv);document.body.appendChild(me);
+    me.onclick=function(){me.style.opacity=0;setTimeout(function(){if(box===me)stop()},400)};
+    var g=cv.getContext('2d'),t0=performance.now();
+    function loop(now){
+      var dpr=Math.min(devicePixelRatio||1,2),w=me.clientWidth,h=me.clientHeight;
+      if(cv.width!==(w*dpr|0)||cv.height!==(h*dpr|0)){cv.width=w*dpr|0;cv.height=h*dpr|0}
+      var t=(now-t0)/1000,a=-.2+.4*ease(1-Math.abs(t/3%2-1)),c=Math.cos(a),sn=Math.sin(a);
+      var F=Math.min(h*.65,w*.7),cx=w/2,cy=h/2;
+      g.setTransform(dpr,0,0,dpr,0,0);g.globalCompositeOperation='source-over';g.fillStyle='#000';g.fillRect(0,0,w,h);
+      g.globalCompositeOperation='lighter';g.fillStyle='rgba(238,82,130,.75)';
+      for(var k=0;k<P.length;k++){var v=P[k],u=(t-v[3])/v[4];u=u<0?0:u>1?1:ease(u);
+        var x=v[0]*u,y=v[1]*u,z=v[2]*u,X=x*c+z*sn,f=F/(500-(z*c-x*sn));
+        g.fillRect(cx+X*f,cy-y*f,Math.max(1.6,F/220),Math.max(1.6,F/220))}
+      raf=requestAnimationFrame(loop);
+    }
+    raf=requestAnimationFrame(loop);
+    requestAnimationFrame(function(){me.style.opacity=1});
+    auto=setTimeout(function(){if(box===me)me.onclick()},12000);
+  }
+  return {play:play,stop:stop}
 })();
 </script>
 <script>
@@ -1413,7 +1439,7 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
     allMsgs.push(x);fresh[x.id]=1;
     loadNames([other(x)]).then(function(){refresh();if(cur&&document.getElementById('sConv').style.display==='flex')renderConv()});
   }
-  async function startData(){
+  async function startData(){if(meId===LOVE_ID){var lk='love1_'+meId,sn=null;try{sn=localStorage.getItem(lk)}catch(e){}if(!sn){try{localStorage.setItem(lk,'1')}catch(e){}LoveFX.play()}}
     ready=false;note.textContent='Yuklanmoqda…';
     var me=await sb.from('chat_profiles').select('id,username,display_name,avatar_path,bio,theme,emoji,last_seen').eq('id',meId).maybeSingle();
     if(!me.data){note.textContent='Profil topilmadi. Qaytadan ro‘yxatdan o‘ting.';scr('sSetup');return}
@@ -1432,6 +1458,8 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
     ready=true;note.textContent='';scr('sMain');renderList();doSearch();
     clearInterval(pollT);clearInterval(pingT);ping();pingT=setInterval(ping,30000);pollT=setInterval(function(){if(document.hidden)return;loadFollowers();syncRead();loadNames(relIds(),true).then(function(){refresh();paintStatus()})},15000);
   }
+  // zinnura chatga kirganda yurak animatsiyasi
+  var LOVE_ID='49ffc6fb-c3e0-4659-83c4-c3a45ef81c7f';
   function stopData(){
     clearInterval(pollT);pollT=null;clearInterval(pingT);myFollowers={};
     if(chan&&sb){sb.removeChannel(chan)}chan=null;
@@ -1633,29 +1661,6 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
   var EMS=['❤️','😂','😮','😢','👍','🔥'];
   var MORE='🥰 😍 😘 😚 💋 🤗 🥺 😊 ☺️ 😁 😄 😅 🤣 😉 😌 😇 🙂 🙃 😋 😜 🤪 😎 🤩 🥳 😏 🤭 🫢 🤫 🤔 🫡 🤨 😐 😑 😶 🙄 😬 😴 🥱 😒 😞 😔 🥲 😭 😤 😠 😡 🤯 😳 😱 😨 🥵 🥶 🤒 🤮 🤡 💀 🙈 🙉 🙊 💖 💕 💞 💘 💝 🧡 💛 💚 💙 💜 🖤 🤍 💔 ❤️‍🔥 💯 ✨ 🌹 🌼 🎉 🎁 👏 🙏 👌 🤝 🫶 💪 👎 ✌️ 🤞 👀 ✅ ❌';
   function findMsg(id){return allMsgs.filter(function(z){return z.id===id})[0]}
-  (function(){
-    var TEXT='Sevgilim,xafa qildim bilama,chin dildan uzur surayman,sen bilan utkazgam vaqtim hammasidan ustun lekin har doimam men hohlagan narsa bolmayapti,seni qattiq sevaman menga achchiq qilmaysam degan umiddaman,kechirolasammi hech qanaqa ichingda jahlsiz shirin gaplar bilan,agar bolsa meni erkalab uygoting😊😊😊\n\nSeni Sevgiling Anvar akoooovv';
-    var chat=document.getElementById('chat'),ov=null,timer=0,busy=false;
-    function seen(){try{return localStorage.getItem('xat2_'+meId)}catch(e){return null}}
-    function close(){clearInterval(timer);if(ov){ov.remove();ov=null}}
-    function open(){
-      ov=document.createElement('div');ov.id='xat';
-      ov.innerHTML='<div class="env"><i></i><span>💌</span></div><div class="paper"><p></p><button type="button">Yopish</button></div>';
-      chat.appendChild(ov);
-      var o=ov,p=o.querySelector('p'),b=o.querySelector('button'),a=Array.from(TEXT),n=0;
-      setTimeout(function(){if(ov!==o)return;o.classList.add('open');
-        timer=setInterval(function(){p.textContent=a.slice(0,++n).join('');p.parentNode.scrollTop=p.parentNode.scrollHeight;
-          if(n>=a.length){clearInterval(timer);b.classList.add('show')}},35)},1800);
-      b.onclick=function(){try{localStorage.setItem('xat2_'+meId,'1')}catch(e){}close()}}
-    setInterval(function(){
-      var on=getComputedStyle(chat).display!=='none'&&!document.hidden&&sb&&meId;
-      if(!on){close();return}
-      if(ov||busy||seen())return;busy=true;var id=meId;
-      sb.from('chat_profiles').select('username,display_name').eq('id',id).maybeSingle().then(function(r){
-        busy=false;if(r.error||!r.data||id!==meId||ov)return;
-        if(/anvar/i.test(r.data.username+' '+r.data.display_name))return;
-        if(getComputedStyle(chat).display!=='none')open()})},700);
-  })();
   function sumMsg(m){
     if(m.body===VN&&m.kind==='video')return VN;if(m.kind==='image')return '📷 Rasm';if(m.kind==='audio')return '🎤 Ovozli xabar';if(m.kind==='video')return '🎬 Video';
     var t=String(m.body);if(/^st:\d+:\d+$/.test(t))return 'Stiker';if(/^call:/.test(t))return '📞 Qo‘ng‘iroq';return t.slice(0,120)}
@@ -1915,7 +1920,7 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
         if(!first&&fresh[m.id]&&!RM&&ds.animate)ds.animate([{opacity:0,transform:'scale(.7)'},{opacity:1,transform:'none'}],{duration:320,easing:'ease-out'})}
       box.appendChild(nb);add=true;if(m.sender===meId)mineNew=true;
       if(fresh[m.id]){delete fresh[m.id];if(!first)fl.push([nb,m.sender===meId])}
-      if(m.sender===cur&&!m.read_at&&!document.hidden&&!fxSeen[m.id]){var fx=HeartFX.is(m)?HeartFX:DaisyFX.is(m)?DaisyFX:null;if(fx){fxSeen[m.id]=1;fx.play()}}});
+      if(m.sender===cur&&!m.read_at&&!document.hidden&&!fxSeen[m.id]){var fx=HeartFX.is(m)?HeartFX:DaisyFX.is(m)?DaisyFX:null;if(fx){fxSeen[m.id]=1;LoveFX.stop();fx.play()}}});
     var go=near||mineNew;
     if(add&&go)box.scrollTop=box.scrollHeight;
     if(add&&!go)fl.forEach(function(a){if(!a[1])unread++});
@@ -2112,7 +2117,7 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
       return}
     var rid=takeReply();i.value='';sendAct('');sendBump();if(navigator.vibrate){try{navigator.vibrate(8)}catch(e){}}
     sb.from('chat_messages').insert({sender:meId,recipient:cur,body:v,reply_to:rid}).select().single().then(function(r){
-      if(r.error)note.textContent='Yuborilmadi. Ikkalangiz bir-biringizni follow qilishingiz kerak.';else{note.textContent='';if(HeartFX.is(r.data)){DaisyFX.stop();HeartFX.play()}else if(DaisyFX.is(r.data))DaisyFX.play();addMsg(r.data)}
+      if(r.error)note.textContent='Yuborilmadi. Ikkalangiz bir-biringizni follow qilishingiz kerak.';else{note.textContent='';if(HeartFX.is(r.data)){LoveFX.stop();DaisyFX.stop();HeartFX.play()}else if(DaisyFX.is(r.data))DaisyFX.play();addMsg(r.data)}
     });
   };
   // ----- Stikerlar -----
@@ -2229,7 +2234,7 @@ var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
     },function(){note.textContent='Rasmni o‘qib bo‘lmadi.'})};
   fbg.oncancel=function(){hold=false};
   applyBg();
-  function lock(){HeartFX.stop();DaisyFX.stop();ping(true);pin.style.display='none';chat.style.display='none';document.getElementById('lb').style.display='none';scr(null);unlocked=false;stopData();note.textContent=''}
+  function lock(){LoveFX.stop();HeartFX.stop();DaisyFX.stop();ping(true);pin.style.display='none';chat.style.display='none';document.getElementById('lb').style.display='none';scr(null);unlocked=false;stopData();note.textContent=''}
   document.getElementById('lock').onclick=function(){if(RM||chat.classList.contains('out')){lock();return}chat.classList.add('out');setTimeout(function(){chat.classList.remove('out');lock()},240)};
   document.getElementById('chg').onclick=function(){openPin('menu')};
   document.addEventListener('visibilitychange',function(){if(document.hidden){if(!hold&&!rec&&!upl)lock()}else setTimeout(function(){hold=false},1500)});
